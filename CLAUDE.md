@@ -1,7 +1,7 @@
 # BookFolio
 
 Appli web pour cataloguer sa bibliothèque personnelle (recherche via Google Books, statuts de lecture, notes et avis, statistiques).
-C'est un **projet d'apprentissage** : je code moi-même, Claude m'explique et me guide.
+C'est un **projet d'apprentissage** : Claude peut coder, en expliquant ce qu'il écrit.
 
 ## Stack
 
@@ -22,7 +22,6 @@ Les requêtes de test de l'API sont dans `server/requests.http`.
 ## Règles de travail
 
 - Répondre en français, avec des explications simples et des exemples concrets.
-- **Ne jamais modifier le code sans une demande explicite** (« modifie », « corrige », « tu peux faire… »). Pour une question ou une décision, expliquer ou proposer, puis attendre le feu vert. Préférer guider avec des indices plutôt que donner toute la solution.
 - Tout extrait de code donné doit être expliqué et autonome : pas de variable qui sort de nulle part.
 - UI : suivre les maquettes `docs/design_maquette/*.png` et la charte `docs/BookFolio_Charte_Graphique_V1.md` (tokens `@theme`, pas les couleurs Tailwind par défaut). Signaler tout écart.
 - Commits en français, au format `type(portée): message`, par exemple `feat(client): fiche détail d'un livre` ou `fix(server): ...`. Ne pas commiter sans qu'on me le demande.
