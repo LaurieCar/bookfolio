@@ -1,15 +1,33 @@
 import type { Book, InfosLivre, Stats, Statut } from "./types.ts";
 
+// Message affiché quand on n'arrive pas à joindre le serveur
+const MESSAGE_INJOIGNABLE =
+  "Impossible de joindre BookFolio pour le moment. Recharge la page dans quelques secondes.";
+
 // Petite fonction utilitaire : fait le fetch, gère les erreurs et renvoie le JSON.
 // <T> = le type de la réponse attendue, choisi à chaque appel (voir plus bas)
 async function request<T>(url: string, options: RequestInit = {}): Promise<T> {
-  const res = await fetch(url, {
-    headers: { "Content-Type": "application/json" },
-    ...options,
-  });
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      headers: { "Content-Type": "application/json" },
+      ...options,
+    });
+  } catch {
+    // fetch échoue sans réponse du tout (connexion coupée…)
+    throw new Error(MESSAGE_INJOIGNABLE);
+  }
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
-    throw new Error(data.error || `Erreur ${res.status}`);
+    // 1. Le serveur a expliqué l'erreur ({ error: "..." }) : on garde son message
+    if (data.error) throw new Error(data.error);
+    // 2. Pas d'explication et 502/503/504 : le serveur Express est injoignable
+    //    (arrêté ou en train de redémarrer), c'est le proxy de Vite qui répond
+    if (res.status >= 502 && res.status <= 504) {
+      throw new Error(MESSAGE_INJOIGNABLE);
+    }
+    // 3. Tout le reste
+    throw new Error("Oups, quelque chose s'est mal passé. Réessaie dans un instant.");
   }
   if (res.status === 204) return undefined as T; // pas de contenu (DELETE)
   return res.json() as Promise<T>;

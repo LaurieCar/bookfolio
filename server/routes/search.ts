@@ -68,7 +68,14 @@ router.get("/", async (req, res) => {
 
   const response = await fetchAvecRetry(url);
   if (!response.ok) {
-    return res.status(502).json({ error: "Google Books ne répond pas" });
+    // Le détail de Google (quota, clé invalide…) va dans le terminal, pour moi
+    const detail = await response.text();
+    console.error("Google Books :", response.status, detail);
+    // Le message pour l'utilisatrice reste simple
+    return res.status(502).json({
+      error:
+        "La recherche Google Books ne répond pas pour le moment. Réessaie dans quelques instants.",
+    });
   }
 
   const data = (await response.json()) as { items?: GoogleVolume[] };

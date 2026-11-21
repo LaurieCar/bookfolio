@@ -39,7 +39,7 @@ export default function LibraryPage() {
   }, []);
 
   if (loading) return <Loader />;
-  if (error) return <p className="text-red-600">{error}</p>;
+  if (error) return <p className="text-danger">{error}</p>;
 
   return (
     <div>

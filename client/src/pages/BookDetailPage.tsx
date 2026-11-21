@@ -173,7 +173,7 @@ export default function BookDetailPage() {
         <button
           type="button"
           onClick={supprimer}
-          className="inline-flex h-[46px] items-center gap-2 px-5 rounded-control border border-[#f2dbd8] bg-white text-[#a12a1f] font-medium cursor-pointer hover:bg-[#a12a1f] hover:text-white"
+          className="inline-flex h-[46px] items-center gap-2 px-5 rounded-control border border-danger-line bg-white text-danger font-medium cursor-pointer hover:bg-danger hover:text-white"
         >
           <Trash2 size={16} aria-hidden="true" />
           Supprimer le livre

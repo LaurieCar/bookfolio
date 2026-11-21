@@ -31,6 +31,10 @@
   --color-sage-light: #c9d8cd; /* Vert pâle */
   --color-lavender-light: #d9d1f0; /* Lavande pâle */
 
+  /* Danger : messages d'erreur, suppression (relevés dans la maquette Fiche livre) */
+  --color-danger: #a12a1f; /* Rouge : texte d'erreur, bouton Supprimer */
+  --color-danger-line: #f2dbd8; /* Rose pâle : bordure du bouton Supprimer */
+
   /* Polices : --font-sans devient la police par défaut de toute l'appli */
   --font-sans: "Inter", system-ui, sans-serif;
   --font-heading: "Poppins", system-ui, sans-serif;

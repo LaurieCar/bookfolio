@@ -3,6 +3,7 @@ import Button from "../components/ui/Button";
 import ButtonLink from "../components/ui/ButtonLink";
 import Card from "../components/ui/Card";
 import Input from "../components/ui/Input";
+import Select from "../components/ui/Select";
 import StatusBadge from "../components/StatusBadge";
 import BookCard from "../components/BookCard";
 import type { Book } from "../types";
@@ -39,6 +40,11 @@ export default function DesignPage() {
       <section className="space-y-2">
         <h2 className="font-heading text-lg font-semibold">Champs</h2>
         <Input label="Titre, auteur ou ISBN" placeholder="Victor Hugo" />
+        <Select label="Statut" defaultValue="a_lire">
+          <option value="a_lire">À lire</option>
+          <option value="en_cours">En cours</option>
+          <option value="lu">Lu</option>
+        </Select>
       </section>
       <section className="space-y-2">
         <h2 className="font-heading text-lg font-semibold">Statuts Badges</h2>
