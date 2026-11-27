@@ -31,6 +31,9 @@
   --color-sage-light: #c9d8cd; /* Vert pâle */
   --color-lavender-light: #d9d1f0; /* Lavande pâle */
 
+  /* Décor */
+  --color-peach-pale: #fdf1e6; /* Pêche très pâle : cercle derrière la couverture (Fiche livre) */
+
   /* Danger : messages d'erreur, suppression (relevés dans la maquette Fiche livre) */
   --color-danger: #a12a1f; /* Rouge : texte d'erreur, bouton Supprimer */
   --color-danger-line: #f2dbd8; /* Rose pâle : bordure du bouton Supprimer */
@@ -38,6 +41,9 @@
   /* Polices : --font-sans devient la police par défaut de toute l'appli */
   --font-sans: "Inter", system-ui, sans-serif;
   --font-heading: "Poppins", system-ui, sans-serif;
+
+  /* Tailles de texte en plus de l'échelle Tailwind (crée la classe text-title) */
+  --text-title: 2rem; /* 32 px : grand titre de la Fiche livre (maquette) */
 
   /* Formes */
   --radius-control: 12px;
