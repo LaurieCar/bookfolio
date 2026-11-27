@@ -53,7 +53,9 @@ export default function AddBookPage() {
 
   return (
     <div className="max-w-[820px] mx-auto">
-      <h1 className="font-heading text-[32px] font-bold leading-tight mt-4">
+      {/* React 19 place ce <title> dans le <head> */}
+      <title>Ajouter un livre · BookFolio</title>
+      <h1 className="font-heading text-2xl md:text-title font-bold leading-tight mt-4">
         Ajouter un livre
       </h1>
       <p className="mt-1 text-ink/70">
@@ -82,7 +84,15 @@ export default function AddBookPage() {
       <div className="mt-8">
         {loading && <Loader />}
 
-        {error && <p className="text-danger">{error}</p>}
+        {/* Erreur : même bandeau que Ma bibliothèque, annoncé par le lecteur d'écran */}
+        {error && (
+          <p
+            role="alert"
+            className="rounded-control bg-danger-line px-4 py-3 text-sm text-danger"
+          >
+            Un problème est survenu : {error}
+          </p>
+        )}
 
         {!loading && !error && recherche && nb === 0 && (
           <p className="text-ink/70">
