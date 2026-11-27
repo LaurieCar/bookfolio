@@ -24,6 +24,13 @@ export function couleurCouverture(id: number): string {
   return COUVERTURES[id % COUVERTURES.length];
 }
 
+// Adresse d'une couverture Google sans l'effet « coin de page corné » (edge=curl).
+// largeur (facultatif) : demande à Google une image plus grande, ex. 600 px pour la fiche.
+export function urlCouverture(url: string, largeur?: number): string {
+  const propre = url.replace("&edge=curl", "");
+  return largeur ? `${propre}&fife=w${largeur}` : propre;
+}
+
 // Messages affichés si onglet vide
 export const MESSAGES_VIDE: Record<Statut | "", string> = {
   "": "Ta bibliothèque est vide pour l'instant. Ajoute ton premier livre ! 📚",

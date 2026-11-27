@@ -27,7 +27,7 @@ export default function Input({
         )}
         <input
           id={id}
-          className={`h-[46px] w-full px-3 rounded-control bg-white border border-line focus-visible:outline-2 focus-visible:outline-primary ${icon ? "pl-10" : ""} ${className}`}
+          className={`h-[46px] w-full px-3 rounded-control bg-white border border-line placeholder:text-ink/70 focus-visible:outline-2 focus-visible:outline-primary ${icon ? "pl-10" : ""} ${className}`}
           {...props}
         />
       </div>

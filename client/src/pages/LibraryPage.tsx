@@ -1,7 +1,8 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { getBooks, getStats } from "../api";
 import type { Book, Statut, Stats } from "../types";
 import { MESSAGES_VIDE } from "../constants";
+import Button from "../components/ui/Button";
 import ButtonLink from "../components/ui/ButtonLink";
 import BookCard from "../components/BookCard";
 import Loader from "../components/Loader";
@@ -22,11 +23,23 @@ export default function LibraryPage() {
   const [error, setError] = useState<string | null>(null);
   // Barre de recherche
   const [q, setQ] = useState("");
+  // Référence vers le champ de recherche (l'élément <input> du DOM), pour lui redonner le focus
+  const champRecherche = useRef<HTMLInputElement>(null);
+
+  // Vide la recherche et remet le curseur dans le champ :
+  // le bouton « Effacer » disparaît, le focus clavier ne doit pas se perdre
+  function effacerRecherche() {
+    setQ("");
+    champRecherche.current?.focus();
+  }
 
   // à chaque changement de statut, se recharge automatiquement
   useEffect(() => {
     getBooks(status, q)
-      .then(setBooks)
+      .then((livres) => {
+        setBooks(livres);
+        setError(null); // le chargement a réussi : on retire l'ancien bandeau d'erreur
+      })
       .catch((err: Error) => setError(err.message))
       .finally(() => setLoading(false));
   }, [status, q]);
@@ -39,25 +52,28 @@ export default function LibraryPage() {
   }, []);
 
   if (loading) return <Loader />;
-  if (error) return <p className="text-danger">{error}</p>;
 
   return (
     <div>
+      {/* React 19 place ce <title> dans le <head> */}
+      <title>Ma bibliothèque · BookFolio</title>
       {/* En-tête de la page*/}
-      <div className="flex items-end justify-between mb-8">
+      {/* flex-wrap : sur un écran étroit, le bouton passe sous le titre au lieu de l'écraser */}
+      <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
         <div>
           {stats && (
             <p className="text-xs font-semibold uppercase tracking-widest text-ink/70">
               {stats.total} livre{stats.total > 1 ? "s" : ""}
             </p>
           )}
-          <h1 className="font-heading text-[32px] font-bold leading-tight">
+          <h1 className="font-heading text-2xl md:text-title font-bold leading-tight">
             Ma bibliothèque
           </h1>
         </div>
         <ButtonLink to="/ajouter">+ Ajouter un livre</ButtonLink>
       </div>
-      <div className="flex items-end justify-between gap-4">
+      {/* Téléphone : onglets puis recherche, l'un sous l'autre. À partir de md (768 px) : sur une ligne */}
+      <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         {/* Stats des livres */}
         {stats && (
           <StatutsTabs
@@ -67,21 +83,39 @@ export default function LibraryPage() {
           />
         )}
         {/* Barre de recherche */}
-        <div className="w-96">
-          <SearchBar value={q} onChange={setQ} />
+        <div className="w-full md:w-96">
+          <SearchBar ref={champRecherche} value={q} onChange={setQ} />
         </div>
       </div>
-      {/* Nombre de livres affichés */}
-      <p className="mt-6 mb-4 text-sm text-ink/70">
-        {books.length} livre{books.length > 1 ? "s" : ""}
-      </p>
-      {/* Grille des livres */}
-      {books.length === 0 ? (
+      {/* Erreur : un bandeau au-dessus de la grille, le reste de la page reste affiché */}
+      {error && (
+        <p
+          role="alert"
+          className="mt-6 rounded-control bg-danger-line px-4 py-3 text-sm text-danger"
+        >
+          Un problème est survenu : {error}
+        </p>
+      )}
+      {/* Nombre de livres affichés (caché en cas d'erreur : il serait faux) */}
+      {!error && (
+        <p className="mt-6 mb-4 text-sm text-ink/70">
+          {books.length} livre{books.length > 1 ? "s" : ""}
+        </p>
+      )}
+      {/* Grille des livres (en cas d'erreur, pas de message « vide » trompeur) */}
+      {error ? null : books.length === 0 ? (
         <EmptyState
           message={
-            q ? `Aucun livre ne correspond à " ${q} "` : MESSAGES_VIDE[status]
+            q ? `Aucun livre ne correspond à « ${q} »` : MESSAGES_VIDE[status]
           }
-        />
+        >
+          {/* Une sortie : vider la recherche fait réapparaître les livres */}
+          {q && (
+            <Button variant="secondary" onClick={effacerRecherche}>
+              Effacer la recherche
+            </Button>
+          )}
+        </EmptyState>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
           {books.map((book) => (

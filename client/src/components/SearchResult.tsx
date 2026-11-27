@@ -4,7 +4,7 @@ import { CircleCheck, Library, Plus } from "lucide-react";
 import Card from "./ui/Card";
 import Button from "./ui/Button";
 import Select from "./ui/Select";
-import { STATUTS, couleurCouverture } from "../constants";
+import { STATUTS, couleurCouverture, urlCouverture } from "../constants";
 import type { InfosLivre, Statut } from "../types";
 
 interface SearchResultProps {
@@ -44,7 +44,7 @@ export default function SearchResult({
       {/* Petite couverture : l'image, ou un bloc coloré avec le titre en bas */}
       {livre.cover_url ? (
         <img
-          src={livre.cover_url}
+          src={urlCouverture(livre.cover_url)}
           alt={`Couverture de ${livre.title}`}
           className="w-16 shrink-0 aspect-2/3 object-cover rounded-md shadow-card"
         />

@@ -4,7 +4,7 @@ import type { Stats, Statut } from "../types";
 const ONGLETS: { valeur: Statut | ""; label: string }[] = [
   { valeur: "", label: "Tous" },
   { valeur: "a_lire", label: "À lire" },
-  { valeur: "en_cours", label: "en cours" },
+  { valeur: "en_cours", label: "En cours" },
   { valeur: "lu", label: "Lus" },
 ];
 
@@ -22,7 +22,8 @@ export default function StatutsTabs({
   const total = counts.a_lire + counts.en_cours + counts.lu;
 
   return (
-    <div className="inline-flex gap-1 p-1 bg-white border border-line rounded-control">
+    // max-w-full + overflow-x-auto : si les onglets ne tiennent pas (téléphone), on les fait défiler
+    <div className="inline-flex max-w-full overflow-x-auto gap-1 p-1 bg-white border border-line rounded-control">
       {ONGLETS.map((onglet) => {
         const actif = onglet.valeur === current;
         const nombre = onglet.valeur === "" ? total : counts[onglet.valeur];
@@ -33,7 +34,8 @@ export default function StatutsTabs({
             type="button"
             aria-pressed={actif}
             onClick={() => onChange(onglet.valeur)}
-            className={`flex items-center gap-2 px-4 py-2 rounded-control font-medium cursor-pointer ${
+            // whitespace-nowrap : « À lire » ne se coupe jamais en deux lignes
+            className={`flex items-center gap-2 whitespace-nowrap px-4 py-2 rounded-control font-medium cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary ${
               actif ? "bg-primary text-white" : "text-ink"
             }`}
           >

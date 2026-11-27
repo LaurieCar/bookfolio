@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { ArrowLeft, BookOpen, Trash2 } from "lucide-react";
 import { deleteBook, getBook, updateBook } from "../api";
-import { couleurCouverture } from "../constants";
+import { couleurCouverture, urlCouverture } from "../constants";
 import type { Book, Statut } from "../types";
 import Badge from "../components/ui/Badge";
 import ButtonLink from "../components/ui/ButtonLink";
@@ -116,7 +116,7 @@ export default function BookDetailPage() {
             {/* Couverture */}
             {book.cover_url ? (
               <img
-                src={`${book.cover_url}&fife=w600`} // grande image google
+                src={urlCouverture(book.cover_url, 600)} // grande image google
                 alt={`Couverture de ${book.title}`}
                 className="relative aspect-2/3 w-full object-cover rounded-card shadow-2xl"
               />
