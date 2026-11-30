@@ -21,7 +21,7 @@ Si je n'ai pas précisé la page, me demander laquelle.
 | Ma bibliothèque | `http://localhost:5173/bibliotheque` | `client/src/pages/LibraryPage.tsx` | `2. Ma bibliothèque — ordinateur@1x.png` |
 | Ajouter un livre | `http://localhost:5173/ajouter` | `client/src/pages/AddBookPage.tsx` | `3. Ajouter un livre — ordinateur@1x.png` |
 | Fiche livre | `http://localhost:5173/livre/<id>` (prendre l'id d'un livre existant via `/bibliotheque`) | `client/src/pages/BookDetailPage.tsx` | `4. Fiche livre — ordinateur@1x.png` |
-| Stats | `http://localhost:5173/stats` | `client/src/pages/StatsPage.tsx` | aucune : se référer à la charte |
+| Stats | `http://localhost:5173/stats` | `client/src/pages/StatsPage.tsx` | `5. Statistiques — ordinateur@1x.png` |
 
 Si un fichier n'existe pas sous ce nom, le chercher dans `client/src/pages/`.
 

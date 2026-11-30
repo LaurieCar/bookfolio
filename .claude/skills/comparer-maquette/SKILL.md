@@ -17,7 +17,7 @@ Si je n'ai pas précisé la page, me demander laquelle.
 | Ma bibliothèque | `http://localhost:5173/bibliotheque` | `2. Ma bibliothèque — ordinateur@1x.png` |
 | Ajouter un livre | `http://localhost:5173/ajouter` | `3. Ajouter un livre — ordinateur@1x.png` |
 | Fiche livre | `http://localhost:5173/livre/<id>` (prendre l'id d'un livre existant via `/bibliotheque`) | `4. Fiche livre — ordinateur@1x.png` |
-| Stats | `http://localhost:5173/stats` | **aucune maquette** : comparer à la charte `docs/BookFolio_Charte_Graphique_V1.md` à la place |
+| Stats | `http://localhost:5173/stats` | `5. Statistiques — ordinateur@1x.png` |
 
 ## 2. Afficher la page
 

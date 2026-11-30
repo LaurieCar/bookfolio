@@ -17,7 +17,7 @@ Si je n'ai pas précisé la page, me demander laquelle. Correspondances :
 | Ma bibliothèque | `/bibliotheque` | `client/src/pages/LibraryPage.tsx` | `2. Ma bibliothèque — ordinateur@1x.png` |
 | Ajouter un livre | `/ajouter` | `client/src/pages/AddBookPage.tsx` | `3. Ajouter un livre — ordinateur@1x.png` |
 | Fiche livre | `/livre/:id` | `client/src/pages/BookDetailPage.tsx` | `4. Fiche livre — ordinateur@1x.png` |
-| Stats | `/stats` | `client/src/pages/StatsPage.tsx` | **aucune maquette** |
+| Stats | `/stats` | `client/src/pages/StatsPage.tsx` | `5. Statistiques — ordinateur@1x.png` |
 
 Les routes font foi dans `client/src/App.tsx` : si ce tableau ne correspond plus, le signaler.
 
