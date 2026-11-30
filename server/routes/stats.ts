@@ -23,10 +23,11 @@ router.get("/", (req, res) => {
     .get() as { pages: number | null };
   const pagesLues = pages ?? 0; // si aucun livre lu, renvoie 0 au lieu de null
 
-  // STATS note moyenne
+  // STATS note moyenne, sur les livres lus seulement : la fiche n'affiche la note
+  // que pour un livre lu, mais la garde en base s'il repasse en « À lire »
   const { moyenne } = db
     .prepare(
-      "SELECT ROUND(AVG(rating), 1) AS moyenne FROM books WHERE rating IS NOT NULL",
+      "SELECT ROUND(AVG(rating), 1) AS moyenne FROM books WHERE rating IS NOT NULL AND status = 'lu'",
     )
     .get() as { moyenne: number | null };
   const noteMoyenne = moyenne; // null s'il n'y a encore aucune note
