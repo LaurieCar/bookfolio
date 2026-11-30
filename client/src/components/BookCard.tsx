@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import { BookOpen } from "lucide-react";
 import Card from "./ui/Card";
 import StatusBadge from "./StatusBadge";
+import StarRating from "./StarRating";
 import { couleurCouverture, urlCouverture } from "../constants";
 import type { Book } from "../types";
 
@@ -45,9 +46,13 @@ export default function BookCard({ book }: BookCardProps) {
         <p className="text-sm text-ink/70 truncate">
           {book.authors || "Auteur inconnu"}
         </p>
-        {/* Le badge (dans une div, sinon il s'étire sur toute la largeur) */}
-        <div>
+        {/* Le badge à gauche (dans une div, sinon il s'étire sur toute la largeur),
+            et les étoiles à droite, seulement pour un livre lu et noté */}
+        <div className="flex items-center justify-between gap-2">
           <StatusBadge status={book.status} />
+          {book.status === "lu" && book.rating !== null && (
+            <StarRating value={book.rating} size={12} />
+          )}
         </div>
       </Card>
     </Link>

@@ -4,6 +4,8 @@ import ButtonLink from "../components/ui/ButtonLink";
 import Card from "../components/ui/Card";
 import Input from "../components/ui/Input";
 import Select from "../components/ui/Select";
+import Textarea from "../components/ui/Textarea";
+import StarRating from "../components/StarRating";
 import StatusBadge from "../components/StatusBadge";
 import BookCard from "../components/BookCard";
 import type { Book } from "../types";
@@ -45,6 +47,16 @@ export default function DesignPage() {
           <option value="en_cours">En cours</option>
           <option value="lu">Lu</option>
         </Select>
+        <Textarea label="Mon avis" placeholder="Ce que tu as pensé de ce livre…" />
+      </section>
+      <section className="space-y-2">
+        <h2 className="font-heading text-lg font-semibold">Étoiles</h2>
+        {/* Sans onChange : lecture seule */}
+        <StarRating value={3} />
+        <StarRating value={null} />
+        <StarRating value={4} size={12} />
+        {/* Avec onChange : cliquable (ici, la note ne change pas, c'est un aperçu) */}
+        <StarRating value={2} onChange={() => {}} />
       </section>
       <section className="space-y-2">
         <h2 className="font-heading text-lg font-semibold">Statuts Badges</h2>
@@ -63,6 +75,7 @@ export default function DesignPage() {
                 title: "La Peste",
                 authors: "Albert Camus",
                 status: "lu",
+                rating: 4,
                 cover_url: null,
               } as Book
             }
@@ -75,6 +88,7 @@ export default function DesignPage() {
                 title: "Le livre sans nom",
                 authors: null,
                 status: "a_lire",
+                rating: null,
                 cover_url: null,
               } as Book
             }
