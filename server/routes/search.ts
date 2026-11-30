@@ -61,6 +61,8 @@ router.get("/", async (req, res) => {
 
   const url =
     "https://www.googleapis.com/books/v1/volumes?maxResults=20&printType=books" +
+    // langRestrict=fr : seulement les livres dont la langue est le français
+    "&langRestrict=fr" +
     "&key=" +
     API_KEY +
     "&q=" +

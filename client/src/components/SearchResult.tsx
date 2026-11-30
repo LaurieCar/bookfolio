@@ -4,7 +4,8 @@ import { CircleCheck, Library, Plus } from "lucide-react";
 import Card from "./ui/Card";
 import Button from "./ui/Button";
 import Select from "./ui/Select";
-import { STATUTS, couleurCouverture, urlCouverture } from "../constants";
+import MiniCouverture from "./MiniCouverture";
+import { STATUTS } from "../constants";
 import type { InfosLivre, Statut } from "../types";
 
 interface SearchResultProps {
@@ -50,25 +51,11 @@ export default function SearchResult({
     // flex-wrap : sur téléphone, la zone de droite passe sous le titre au lieu de l'écraser
     <Card className="p-4 flex flex-wrap items-center gap-x-5 gap-y-3">
       {/* Petite couverture : l'image, ou un bloc coloré avec le titre en bas */}
-      {livre.cover_url ? (
-        <img
-          src={urlCouverture(livre.cover_url)}
-          alt={`Couverture de ${livre.title}`}
-          // ring-1 ring-ink/10 : un contour très léger (1 px, autour de l'image), pour qu'une couverture blanche se détache de la carte blanche
-          className="w-16 shrink-0 aspect-2/3 object-cover rounded-md shadow-card ring-1 ring-ink/10"
-        />
-      ) : (
-        // aria-hidden : le titre est déjà lu dans le h2 juste à côté
-        <div
-          aria-hidden="true"
-          className={`w-16 shrink-0 aspect-2/3 rounded-md shadow-card flex items-end p-1.5 overflow-hidden ${couleurCouverture(index)}`}
-        >
-          {/* line-clamp-4 : 4 lignes max puis « … » ; break-words coupe les mots trop longs */}
-          <p className="font-heading text-[10px] font-bold leading-tight line-clamp-4 break-words">
-            {livre.title}
-          </p>
-        </div>
-      )}
+      <MiniCouverture
+        titre={livre.title}
+        coverUrl={livre.cover_url}
+        couleur={index}
+      />
 
       {/* Titre et « Auteur · Année » (min-w-0 permet à truncate de couper) */}
       {/* basis-40 : le bloc garde au moins 160 px avant que la ligne ne se coupe */}

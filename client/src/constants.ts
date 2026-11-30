@@ -1,5 +1,8 @@
 import type { Statut } from "./types.ts";
 
+// Le prénom affiché sur l'accueil (« Bonjour Laurie ») : l'appli n'a pas de comptes
+export const PRENOM = "Laurie";
+
 // Associe chaque statut à un libellé et à des couleurs Tailwind.
 // Record<Statut, ...> : TypeScript vérifie qu'il y a bien les 3 statuts, ni plus ni moins
 export const STATUTS: Record<Statut, { label: string; classes: string }> = {

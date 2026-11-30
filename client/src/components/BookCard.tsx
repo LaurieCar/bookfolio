@@ -8,9 +8,14 @@ import type { Book } from "../types";
 
 interface BookCardProps {
   book: Book;
+  // Facultatif : la balise du titre. "h2" par défaut (Ma bibliothèque : directement sous le h1) ;
+  // "h3" quand les cartes sont dans une section qui a déjà son h2 (accueil)
+  niveauTitre?: "h2" | "h3";
 }
 
-export default function BookCard({ book }: BookCardProps) {
+export default function BookCard({ book, niveauTitre = "h2" }: BookCardProps) {
+  // Une balise peut être une variable, si son nom commence par une majuscule
+  const Titre = niveauTitre;
   return (
     // block + rounded-card : le contour de focus suit les coins arrondis de la carte
     <Link
@@ -40,8 +45,10 @@ export default function BookCard({ book }: BookCardProps) {
         )}
 
         {/* Le titre */}
-        {/* h2 : la page a un h1, on ne saute pas de niveau (le style ne change pas) */}
-        <h2 className="font-heading font-semibold truncate">{book.title}</h2>
+        {/* h2 ou h3 selon la page, pour ne pas sauter de niveau (le style ne change pas) */}
+        <Titre className="font-heading font-semibold truncate">
+          {book.title}
+        </Titre>
         {/* L'auteur */}
         <p className="text-sm text-ink/70 truncate">
           {book.authors || "Auteur inconnu"}
