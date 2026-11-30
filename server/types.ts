@@ -1,6 +1,9 @@
 // Les 3 statuts possibles d'un livre
 export type Statut = "a_lire" | "en_cours" | "lu";
 
+// Où chercher dans Google Books : partout, dans le titre ou dans l'auteur
+export type ChampRecherche = "tout" | "titre" | "auteur";
+
 // Les infos d'un livre, telles que renvoyées par /api/search
 export interface InfosLivre {
   google_id: string | null;

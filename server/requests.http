@@ -22,7 +22,13 @@ GET {{api}}/books/1
 GET {{api}}/books/9999
 
 ### Recherche par auteur
-GET {{api}}/search?q=inauthor:herbert
+GET {{api}}/search?q=frank herbert&champ=auteur
+
+### Recherche dans les titres
+GET {{api}}/search?q=1984&champ=titre
+
+### Champ inconnu (→ 400)
+GET {{api}}/search?q=dune&champ=editeur
 
 ### Recherche par ISBN
 GET {{api}}/search?q=isbn:9782070612758

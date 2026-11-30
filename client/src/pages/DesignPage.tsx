@@ -6,6 +6,7 @@ import Input from "../components/ui/Input";
 import Select from "../components/ui/Select";
 import Textarea from "../components/ui/Textarea";
 import StarRating from "../components/StarRating";
+import ChoixChamp from "../components/ChoixChamp";
 import StatusBadge from "../components/StatusBadge";
 import BookCard from "../components/BookCard";
 import type { Book } from "../types";
@@ -48,6 +49,11 @@ export default function DesignPage() {
           <option value="lu">Lu</option>
         </Select>
         <Textarea label="Mon avis" placeholder="Ce que tu as pensé de ce livre…" />
+      </section>
+      <section className="space-y-2">
+        <h2 className="font-heading text-lg font-semibold">Choix du champ de recherche</h2>
+        {/* Ici, le choix ne change pas au clic : c'est un aperçu */}
+        <ChoixChamp current="auteur" onChange={() => {}} />
       </section>
       <section className="space-y-2">
         <h2 className="font-heading text-lg font-semibold">Étoiles</h2>

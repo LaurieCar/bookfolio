@@ -1,5 +1,5 @@
 import { Router } from "express";
-import type { InfosLivre } from "../types.ts";
+import type { ChampRecherche, InfosLivre } from "../types.ts";
 
 const router = Router();
 const API_KEY = process.env.GOOGLE_BOOKS_API_KEY;
@@ -52,12 +52,37 @@ async function fetchAvecRetry(url: string, essais = 3): Promise<Response> {
   return fetch(url); // dernier essai : on renvoie la réponse quoi qu'il arrive
 }
 
-// GET /api/search?q=...
+// L'opérateur Google Books à mettre devant chaque mot, selon le champ choisi
+const OPERATEURS: Record<ChampRecherche, string> = {
+  tout: "", // pas d'opérateur : Google cherche partout (titre, auteur, ISBN, résumé…)
+  titre: "intitle:", // le mot doit être dans le titre
+  auteur: "inauthor:", // le mot doit être dans le nom de l'auteur
+};
+
+// GET /api/search?q=...&champ=tout|titre|auteur (champ facultatif, « tout » par défaut)
 router.get("/", async (req, res) => {
   const q = req.query.q;
   if (typeof q !== "string" || q.trim() === "") {
     return res.status(400).json({ error: "Le paramètre q est obligatoire" });
   }
+
+  const champ = req.query.champ ?? "tout";
+  // On vérifie que champ est bien une des 3 clés de OPERATEURS.
+  // Object.hasOwn plutôt que « in » : « in » accepte aussi les clés héritées comme « toString »
+  if (typeof champ !== "string" || !Object.hasOwn(OPERATEURS, champ)) {
+    return res
+      .status(400)
+      .json({ error: "Le paramètre champ doit valoir tout, titre ou auteur" });
+  }
+  const operateur = OPERATEURS[champ as ChampRecherche];
+
+  // L'opérateur devant chaque mot : « frank herbert » → « inauthor:frank inauthor:herbert »
+  // (devant le premier mot seulement, Google ne l'appliquerait qu'à « frank »)
+  const requete = q
+    .trim()
+    .split(/\s+/)
+    .map((mot) => operateur + mot)
+    .join(" ");
 
   const url =
     "https://www.googleapis.com/books/v1/volumes?maxResults=20&printType=books" +
@@ -66,7 +91,7 @@ router.get("/", async (req, res) => {
     "&key=" +
     API_KEY +
     "&q=" +
-    encodeURIComponent(q);
+    encodeURIComponent(requete);
 
   const response = await fetchAvecRetry(url);
   if (!response.ok) {

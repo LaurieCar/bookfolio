@@ -1,21 +1,42 @@
-import { useEffect, useState, type SubmitEvent } from "react";
+import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import { Search } from "lucide-react";
 import { addBook, getBooks, searchGoogleBooks } from "../api";
-import type { Book, InfosLivre, Statut } from "../types";
+import type { Book, ChampRecherche, InfosLivre, Statut } from "../types";
 import Card from "../components/ui/Card";
 import Input from "../components/ui/Input";
 import Button from "../components/ui/Button";
 import Loader from "../components/Loader";
 import SearchResult from "../components/SearchResult";
+import ChoixChamp from "../components/ChoixChamp";
+
+// Le libellé du champ de saisie, selon le choix
+const LIBELLES: Record<ChampRecherche, string> = {
+  tout: "Titre, auteur ou ISBN",
+  titre: "Titre",
+  auteur: "Auteur",
+};
+
+// La précision ajoutée après la recherche dans les phrases de résultats
+const PRECISIONS: Record<ChampRecherche, string> = {
+  tout: "",
+  titre: " dans les titres",
+  auteur: " dans les auteurs",
+};
 
 export default function AddBookPage() {
   const [q, setQ] = useState(""); // le texte tapé
   const [recherche, setRecherche] = useState(""); // le texte réellement cherché
+  const [champ, setChamp] = useState<ChampRecherche>("tout"); // le choix affiché
+  const [champCherche, setChampCherche] = useState<ChampRecherche>("tout"); // le champ de la dernière recherche
   const [resultats, setResultats] = useState<InfosLivre[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [mesLivres, setMesLivres] = useState<Book[]>([]); // pour « Déjà dans ta bibliothèque »
   const [ajoutes, setAjoutes] = useState<string[]>([]); // google_id ajoutés pendant la visite
+
+  // useRef : une boîte qui garde une valeur d'un affichage à l'autre, sans réafficher la page
+  const champRef = useRef<HTMLInputElement>(null); // le <input>, pour y mettre le curseur
+  const numeroRecherche = useRef(0); // numéro de la dernière recherche lancée
 
   // À l'arrivée sur la page : charger mes livres
   useEffect(() => {
@@ -30,14 +51,36 @@ export default function AddBookPage() {
     const texte = q.trim();
     if (!texte) return;
 
+    // On note le numéro de cette recherche : si une autre commence entre-temps
+    // (ou si on change de champ), sa réponse arrivera « en retard » et sera ignorée
+    const numero = ++numeroRecherche.current;
+    const garder = () => numero === numeroRecherche.current;
+
     setRecherche(texte);
+    setChampCherche(champ);
     setResultats([]);
     setError(null);
     setLoading(true);
-    searchGoogleBooks(texte)
-      .then(setResultats)
-      .catch((err: Error) => setError(err.message))
-      .finally(() => setLoading(false));
+    searchGoogleBooks(texte, champ)
+      .then((livres) => garder() && setResultats(livres))
+      .catch((err: Error) => garder() && setError(err.message))
+      .finally(() => garder() && setLoading(false));
+  }
+
+  // Changement de champ : on repart de zéro (champ vide, plus de résultats)
+  // et on place le curseur dans le champ, pour taper tout de suite
+  function changerChamp(nouveau: ChampRecherche) {
+    if (nouveau !== champ) {
+      numeroRecherche.current++; // une recherche en cours sera ignorée à son arrivée
+      setChamp(nouveau);
+      setQ("");
+      setRecherche("");
+      setResultats([]);
+      setError(null);
+      setLoading(false);
+    }
+    // ?. : ne rien faire si le champ n'est pas (encore) affiché
+    champRef.current?.focus();
   }
 
   // Ajoute un livre, puis le note comme « ajouté ».
@@ -64,11 +107,13 @@ export default function AddBookPage() {
 
       {/* Carte de recherche */}
       <Card className="p-5 mt-8">
-        <form onSubmit={rechercher} className="flex items-end gap-3">
+        <ChoixChamp current={champ} onChange={changerChamp} />
+        <form onSubmit={rechercher} className="mt-4 flex items-end gap-3">
           {/* flex-1 : le champ prend toute la place restante */}
           <div className="flex-1">
             <Input
-              label="Titre, auteur ou ISBN"
+              label={LIBELLES[champ]}
+              ref={champRef} // React 19 : ref est une prop, Input la transmet au <input>
               value={q}
               onChange={(e) => setQ(e.target.value)}
               icon={<Search size={18} aria-hidden="true" />}
@@ -96,8 +141,10 @@ export default function AddBookPage() {
 
         {!loading && !error && recherche && nb === 0 && (
           <p className="text-ink/70">
-            Aucun livre trouvé pour « {recherche} ». Essaie avec un autre titre
-            ou un ISBN.
+            Aucun livre trouvé pour « {recherche} »{PRECISIONS[champCherche]}.{" "}
+            {champCherche === "tout"
+              ? "Essaie avec un autre titre ou un ISBN."
+              : "Vérifie l'orthographe ou cherche dans Tout."}
           </p>
         )}
 
@@ -105,6 +152,7 @@ export default function AddBookPage() {
           <>
             <p className="mb-3 text-sm font-medium text-ink/70">
               {nb} {nb > 1 ? "résultats" : "résultat"} pour « {recherche} »
+              {PRECISIONS[champCherche]}
             </p>
             <div className="space-y-4">
               {resultats.map((livre, index) => (

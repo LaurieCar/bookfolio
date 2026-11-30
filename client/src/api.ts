@@ -1,4 +1,10 @@
-import type { Book, InfosLivre, Stats, Statut } from "./types.ts";
+import type {
+  Book,
+  ChampRecherche,
+  InfosLivre,
+  Stats,
+  Statut,
+} from "./types.ts";
 
 // Message affiché quand on n'arrive pas à joindre le serveur
 const MESSAGE_INJOIGNABLE =
@@ -33,8 +39,12 @@ async function request<T>(url: string, options: RequestInit = {}): Promise<T> {
   return res.json() as Promise<T>;
 }
 
-export const searchGoogleBooks = (q: string) =>
-  request<InfosLivre[]>(`/api/search?q=${encodeURIComponent(q)}`);
+// champ : où chercher (« tout » par défaut, comme le serveur)
+export const searchGoogleBooks = (q: string, champ: ChampRecherche = "tout") => {
+  // URLSearchParams encode les espaces et les accents à notre place
+  const params = new URLSearchParams({ q, champ });
+  return request<InfosLivre[]>(`/api/search?${params}`);
+};
 
 export const getBooks = (status?: Statut | "", q?: string) => {
   const params = new URLSearchParams();
