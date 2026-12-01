@@ -25,20 +25,21 @@ router.get("/", (req, res) => {
 
   // STATS note moyenne, sur les livres lus seulement : la fiche n'affiche la note
   // que pour un livre lu, mais la garde en base s'il repasse en « À lire »
-  const { moyenne } = db
+  // (null s'il n'y a encore aucune note)
+  const { noteMoyenne } = db
     .prepare(
-      "SELECT ROUND(AVG(rating), 1) AS moyenne FROM books WHERE rating IS NOT NULL AND status = 'lu'",
+      "SELECT ROUND(AVG(rating), 1) AS noteMoyenne FROM books WHERE rating IS NOT NULL AND status = 'lu'",
     )
-    .get() as { moyenne: number | null };
-  const noteMoyenne = moyenne; // null s'il n'y a encore aucune note
+    .get() as { noteMoyenne: number | null };
 
   // STATS top auteurs
+  // authors <> '' : sans auteur connu, Google renvoie un texte vide (et pas null) : on l'écarte aussi
   const topAuteurs = db
     .prepare(
       `
         SELECT authors, COUNT(*) AS total
         FROM books
-        WHERE status = 'lu' AND authors IS NOT NULL
+        WHERE status = 'lu' AND authors IS NOT NULL AND authors <> ''
         GROUP BY authors
         ORDER BY total DESC
         LIMIT 5

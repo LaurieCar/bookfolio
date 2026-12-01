@@ -93,16 +93,28 @@ router.get("/", async (req, res) => {
     "&q=" +
     encodeURIComponent(requete);
 
-  const response = await fetchAvecRetry(url);
+  // Le message pour l'utilisatrice reste simple, quelle que soit la panne
+  const erreurGoogle = {
+    error:
+      "La recherche Google Books ne répond pas pour le moment. Réessaie dans quelques instants.",
+  };
+
+  // fetch lance une erreur (au lieu de renvoyer une réponse) quand Google est
+  // injoignable : pas d'internet, nom de domaine introuvable… On la rattrape ici,
+  // sinon elle partirait dans le gestionnaire global de index.ts (500 « Erreur serveur »)
+  let response: Response;
+  try {
+    response = await fetchAvecRetry(url);
+  } catch (erreur) {
+    console.error("Google Books injoignable :", erreur);
+    return res.status(502).json(erreurGoogle);
+  }
+
   if (!response.ok) {
     // Le détail de Google (quota, clé invalide…) va dans le terminal, pour moi
     const detail = await response.text();
     console.error("Google Books :", response.status, detail);
-    // Le message pour l'utilisatrice reste simple
-    return res.status(502).json({
-      error:
-        "La recherche Google Books ne répond pas pour le moment. Réessaie dans quelques instants.",
-    });
+    return res.status(502).json(erreurGoogle);
   }
 
   const data = (await response.json()) as { items?: GoogleVolume[] };

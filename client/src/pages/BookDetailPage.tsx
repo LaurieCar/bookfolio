@@ -16,10 +16,8 @@ import Button from "../components/ui/Button";
 import Textarea from "../components/ui/Textarea";
 
 export default function BookDetailPage() {
-  // id du livre
   const { id } = useParams();
 
-  // states
   const [book, setBook] = useState<Book | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -36,7 +34,6 @@ export default function BookDetailPage() {
   const [enregistre, setEnregistre] = useState(false);
   const [erreurAvis, setErreurAvis] = useState<string | null>(null);
 
-  // useNavigate
   const navigate = useNavigate();
 
   // chargement du livre
@@ -226,7 +223,7 @@ export default function BookDetailPage() {
                 <Resume texte={book.description} />
               ) : (
                 <p className="max-w-xl leading-relaxed">
-                  Pas de résumé disponible pour le moment
+                  Pas de résumé disponible pour le moment.
                 </p>
               )}
             </div>
