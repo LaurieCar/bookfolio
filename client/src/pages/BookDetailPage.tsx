@@ -10,6 +10,7 @@ import Card from "../components/ui/Card";
 import Loader from "../components/Loader";
 import StatusBadge from "../components/StatusBadge";
 import StatusButton from "../components/StatusButtons";
+import Resume from "../components/Resume";
 import StarRating from "../components/StarRating";
 import Button from "../components/ui/Button";
 import Textarea from "../components/ui/Textarea";
@@ -221,9 +222,13 @@ export default function BookDetailPage() {
             {/* Résumé */}
             <div className="space-y-2">
               <h2 className="font-heading text-lg font-semibold">Résumé</h2>
-              <p className="max-w-xl leading-relaxed">
-                {book.description || "Pas de résumé disponible pour le moment"}
-              </p>
+              {book.description ? (
+                <Resume texte={book.description} />
+              ) : (
+                <p className="max-w-xl leading-relaxed">
+                  Pas de résumé disponible pour le moment
+                </p>
+              )}
             </div>
             {/* Mise à jour du statut */}
             <hr className="border-muted" />
