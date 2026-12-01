@@ -125,9 +125,9 @@ export default function HomePage() {
               Ma lecture actuelle
             </h2>
             {enCours.length === 0 ? (
-              // Une sortie : aller choisir un livre dans la bibliothèque
+              // Une sortie : aller choisir sa prochaine lecture dans la pile « À lire »
               <EmptyState message={MESSAGES_VIDE.en_cours}>
-                <ButtonLink to="/bibliotheque" variant="secondary">
+                <ButtonLink to="/bibliotheque?statut=a_lire" variant="secondary">
                   Choisir un livre dans ma bibliothèque
                 </ButtonLink>
               </EmptyState>
@@ -152,7 +152,7 @@ export default function HomePage() {
                 // py-3 -my-3 : la zone cliquable fait 44 px de haut (confort au doigt),
                 // mais la marge négative annule cet espace : la mise en page ne bouge pas
                 <Link
-                  to="/bibliotheque"
+                  to="/bibliotheque?statut=lu"
                   className="flex items-center gap-1 py-3 -my-3 rounded-control text-sm font-medium text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
                   Voir tous mes livres lus

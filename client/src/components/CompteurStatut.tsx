@@ -11,7 +11,8 @@ interface CompteurStatutProps {
 }
 
 // Un compteur de l'accueil : icône, libellé, et le chiffre à droite.
-// C'est un lien vers Ma bibliothèque (sans filtre, décidé le 30/11)
+// C'est un lien vers Ma bibliothèque, ouverte directement sur l'onglet du statut
+// (ex. /bibliotheque?statut=lu : LibraryPage lit ce « ?statut= » dans l'adresse)
 export default function CompteurStatut({
   statut,
   label,
@@ -20,7 +21,7 @@ export default function CompteurStatut({
 }: CompteurStatutProps) {
   return (
     <Link
-      to="/bibliotheque"
+      to={`/bibliotheque?statut=${statut}`}
       className={`flex items-center gap-4 rounded-card p-5 ${STATUTS[statut].classes} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary`}
     >
       {/* Le carré blanc avec l'icône */}

@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef } from "react";
+import { useSearchParams } from "react-router";
 import { getBooks, getStats } from "../api";
 import type { Book, Statut, Stats } from "../types";
-import { MESSAGES_VIDE } from "../constants";
+import { MESSAGES_VIDE, STATUTS } from "../constants";
 import Button from "../components/ui/Button";
 import ButtonLink from "../components/ui/ButtonLink";
 import BookCard from "../components/BookCard";
@@ -10,13 +11,32 @@ import EmptyState from "../components/EmptyState";
 import StatutsTabs from "../components/StatutsTabs";
 import SearchBar from "../components/SearchBar";
 
+// Transforme le « ?statut=… » de l'adresse en statut d'onglet.
+// On vérifie que c'est un vrai statut (une clé de STATUTS) : n'importe qui peut taper
+// « ?statut=banane » dans la barre d'adresse. Absent ou inconnu → "" (l'onglet « Tous »).
+// Object.hasOwn plutôt que « in » : « in » accepte aussi les clés héritées comme « toString »
+function lireStatut(valeur: string | null): Statut | "" {
+  return valeur !== null && Object.hasOwn(STATUTS, valeur)
+    ? (valeur as Statut)
+    : "";
+}
+
 export default function LibraryPage() {
   // la liste des livres
   const [books, setBooks] = useState<Book[]>([]);
   // Nombre total de livres
   const [stats, setStats] = useState<Stats | null>(null);
-  // Statuts ""= Tous
-  const [status, setStatus] = useState<Statut | "">("");
+  // L'onglet choisi est rangé dans l'adresse (/bibliotheque?statut=lu), pas dans un useState :
+  // un lien de l'accueil peut ainsi ouvrir directement le bon onglet. "" = Tous
+  const [searchParams, setSearchParams] = useSearchParams();
+  const status = lireStatut(searchParams.get("statut"));
+
+  // Clic sur un onglet : on change l'adresse, et la page se réaffiche avec le nouveau statut.
+  // replace: true : remplace l'adresse au lieu d'en ajouter une à l'historique,
+  // ainsi le bouton « Retour » du navigateur ramène à la page d'avant, pas à l'onglet d'avant
+  function changerStatut(nouveau: Statut | "") {
+    setSearchParams(nouveau ? { statut: nouveau } : {}, { replace: true });
+  }
   // Chargement en cours
   const [loading, setLoading] = useState(true);
   // Les erreurs
@@ -78,7 +98,7 @@ export default function LibraryPage() {
         {stats && (
           <StatutsTabs
             current={status}
-            onChange={setStatus}
+            onChange={changerStatut}
             counts={stats.parStatut}
           />
         )}
