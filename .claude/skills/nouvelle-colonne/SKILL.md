@@ -31,7 +31,7 @@ Vérifier aussi qu'une colonne est vraiment nécessaire : si la valeur se calcul
 - Ajouter un bloc dans la section « Migrations », **après** le `CREATE TABLE`, sur le modèle de `genre` : `if (!colonnes.some((colonne) => colonne.name === "…")) { db.exec("ALTER TABLE books ADD COLUMN … …"); }`, avec un commentaire qui dit à quelle étape et à quoi sert la colonne.
 - **Ne pas** modifier le `CREATE TABLE` : sur une base neuve, la migration ajoute la colonne juste après.
 - Limites de `ALTER TABLE ADD COLUMN` dans SQLite : pas de `UNIQUE`, et pas de `NOT NULL` sans `DEFAULT`. Garder la colonne facultative (`NULL` permis) et vérifier les valeurs dans le serveur, comme pour `genre`.
-- 💾 Si la base contient mes **vrais livres**, me rappeler de copier `server/data/bibliotheque.db` (par exemple en `bibliotheque.db.bak`) avant le premier démarrage avec la migration.
+- 💾 Si la base contient mes **vrais livres**, me rappeler de copier `server/data/bibliotheque.db` avant le premier démarrage avec la migration. Le nom de la copie doit **finir par `.db`** (par exemple `sauvegarde-2026-12-02.db`) : le `.gitignore` ignore `*.db`, mais pas `.db.bak`, qui partirait sur GitHub.
 
 ### 2.2 `server/types.ts` : le type
 - Ajouter le champ dans `Book` (donnée perso) ou dans `InfosLivre` (information du livre venue de Google), avec `| null` si la colonne peut être vide, et un commentaire sur le sens de `null`.
