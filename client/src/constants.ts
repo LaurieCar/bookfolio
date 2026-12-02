@@ -12,7 +12,7 @@ export const STATUTS: Record<Statut, { label: string; classes: string }> = {
 };
 
 // Le libellé affiché pour chaque catégorie (la clé est ce qui est stocké en base).
-// Record<Genre, string> : TypeScript vérifie qu'il y a bien les 13 catégories, ni plus ni moins.
+// Record<Genre, string> : TypeScript vérifie qu'il y a bien les 14 catégories, ni plus ni moins.
 // L'ordre d'écriture est l'ordre des menus
 export const GENRES: Record<Genre, string> = {
   roman: "Roman",
@@ -21,6 +21,7 @@ export const GENRES: Record<Genre, string> = {
   fantasy: "Fantasy",
   policier: "Policier",
   thriller: "Thriller",
+  horreur: "Horreur / Fantastique",
   jeunesse: "Jeunesse",
   bd: "BD / Manga",
   biographie: "Biographie / Témoignage",

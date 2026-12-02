@@ -17,6 +17,7 @@ const GENRES: Genre[] = [
   "fantasy",
   "policier",
   "thriller",
+  "horreur",
   "jeunesse",
   "bd",
   "biographie",

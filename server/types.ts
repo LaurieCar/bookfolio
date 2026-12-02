@@ -1,7 +1,7 @@
 // Les 3 statuts possibles d'un livre
 export type Statut = "a_lire" | "en_cours" | "lu";
 
-// Les 13 catégories possibles d'un livre (choisies par moi, pas par Google).
+// Les 14 catégories possibles d'un livre (choisies par moi, pas par Google).
 // Les libellés affichés (« Policier », « BD / Manga »…) sont côté client, dans constants.ts
 export type Genre =
   | "roman"
@@ -10,6 +10,7 @@ export type Genre =
   | "fantasy"
   | "policier"
   | "thriller"
+  | "horreur"
   | "jeunesse"
   | "bd"
   | "biographie"
