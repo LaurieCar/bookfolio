@@ -27,8 +27,9 @@ const GENRES: Genre[] = [
 ];
 
 // GET /api/books : lister (avec des filtres)
+// ?status=lu  ?q=texte  ?genre=policier (ou ?genre=aucun pour les « Non classé »)  ?auteur=Annie Ernaux
 router.get("/", (req, res) => {
-  const { status, q } = req.query;
+  const { status, q, genre, auteur } = req.query;
 
   let sql = "SELECT * FROM books WHERE 1=1"; // « 1=1 » est une astuce pour ajouter des AND facilement
   const params: string[] = [];
@@ -41,10 +42,47 @@ router.get("/", (req, res) => {
     sql += " AND (title LIKE ? OR authors LIKE ?)";
     params.push(`%${q}%`, `%${q}%`);
   }
+  if (genre === "aucun") {
+    // « Non classé » : on cherche une valeur vide. En SQL, « = NULL » ne marche jamais, il faut IS NULL
+    sql += " AND genre IS NULL";
+  } else if (typeof genre === "string") {
+    sql += " AND genre = ?";
+    params.push(genre);
+  }
+  if (typeof auteur === "string") {
+    // authors contient parfois plusieurs noms : "Terry Pratchett, Neil Gaiman".
+    // || colle des textes : on entoure authors de virgules (", Terry Pratchett, Neil Gaiman, ")
+    // et on cherche le nom complet entre deux virgules (", Neil Gaiman, ").
+    // Ainsi « Neil Gaiman » trouve le livre, mais « Gaiman » seul ou « Hugo » dans « Hugo Pratt » non
+    sql += " AND (', ' || authors || ', ') LIKE ?";
+    params.push(`%, ${auteur}, %`);
+  }
   sql += " ORDER BY updated_at DESC";
 
   const books = db.prepare(sql).all(...params) as Book[];
   res.json(books);
+});
+
+// GET /api/books/auteurs : tous les auteurs de ma bibliothèque, un par nom, triés (pour le menu « Auteur »)
+// ⚠️ Doit rester AVANT la route /:id : Express teste les routes dans l'ordre d'écriture,
+// et /:id accepterait « auteurs » comme un id (→ « Livre introuvable »)
+router.get("/auteurs", (req, res) => {
+  const lignes = db
+    .prepare("SELECT authors FROM books WHERE authors IS NOT NULL AND authors <> ''")
+    .all() as { authors: string }[];
+
+  // Un Set ne garde chaque valeur qu'une fois : Annie Ernaux, auteur de 3 livres, n'apparaît qu'une fois
+  const auteurs = new Set<string>();
+  for (const ligne of lignes) {
+    // "Terry Pratchett, Neil Gaiman" → 2 auteurs séparés
+    for (const nom of ligne.authors.split(", ")) {
+      auteurs.add(nom.trim());
+    }
+  }
+
+  // [...auteurs] transforme le Set en tableau.
+  // localeCompare(…, "fr") trie à la française : « Émile » se range avec les E, pas après le Z
+  res.json([...auteurs].sort((a, b) => a.localeCompare(b, "fr")));
 });
 
 // GET /api/books/:id : détail d'un livre

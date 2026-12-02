@@ -1,6 +1,7 @@
 import type {
   Book,
   ChampRecherche,
+  Genre,
   InfosLivre,
   Stats,
   Statut,
@@ -46,12 +47,28 @@ export const searchGoogleBooks = (q: string, champ: ChampRecherche = "tout") => 
   return request<InfosLivre[]>(`/api/search?${params}`);
 };
 
-export const getBooks = (status?: Statut | "", q?: string) => {
+// Les filtres en plus du statut et de la recherche (étape 13).
+// genre : une catégorie, ou "aucun" pour les livres « Non classé »
+export interface FiltresLivres {
+  genre?: Genre | "aucun";
+  auteur?: string;
+}
+
+export const getBooks = (
+  status?: Statut | "",
+  q?: string,
+  filtres: FiltresLivres = {}, // facultatif : {} = aucun filtre en plus
+) => {
   const params = new URLSearchParams();
   if (status) params.set("status", status);
   if (q) params.set("q", q);
+  if (filtres.genre) params.set("genre", filtres.genre);
+  if (filtres.auteur) params.set("auteur", filtres.auteur);
   return request<Book[]>(`/api/books?${params}`);
 };
+
+// Tous les auteurs de ma bibliothèque, triés (pour le menu « Auteur »)
+export const getAuteurs = () => request<string[]>("/api/books/auteurs");
 
 export const getBook = (id: number | string) =>
   request<Book>(`/api/books/${id}`);

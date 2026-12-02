@@ -21,6 +21,24 @@ GET {{api}}/books/1
 ### Détail d'un livre qui n'existe pas (→ 404)
 GET {{api}}/books/9999
 
+### Filtre : les livres classés "policier"
+GET {{api}}/books?genre=policier
+
+### Filtre : les livres non classés (genre null)
+GET {{api}}/books?genre=aucun
+
+### Filtre : les livres d'Annie Ernaux (nom complet)
+GET {{api}}/books?auteur=Annie Ernaux
+
+### Filtre : nom incomplet (→ [], il faut le nom entier)
+GET {{api}}/books?auteur=Ernaux
+
+### Filtres combinés : Annie Ernaux, lus, non classés
+GET {{api}}/books?auteur=Annie Ernaux&status=lu&genre=aucun
+
+### Liste des auteurs (pour le menu « Auteur »)
+GET {{api}}/books/auteurs
+
 ### Recherche par auteur
 GET {{api}}/search?q=frank herbert&champ=auteur
 
