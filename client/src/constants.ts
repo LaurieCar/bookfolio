@@ -1,4 +1,4 @@
-import type { Statut } from "./types.ts";
+import type { Genre, Statut } from "./types.ts";
 
 // Le prénom affiché sur l'accueil (« Bonjour Laurie ») : l'appli n'a pas de comptes
 export const PRENOM = "Laurie";
@@ -9,6 +9,25 @@ export const STATUTS: Record<Statut, { label: string; classes: string }> = {
   a_lire: { label: "À lire", classes: "bg-a-lire text-a-lire-text" },
   en_cours: { label: "En cours", classes: "bg-en-cours text-en-cours-text" },
   lu: { label: "Lu", classes: "bg-lu text-lu-text" },
+};
+
+// Le libellé affiché pour chaque catégorie (la clé est ce qui est stocké en base).
+// Record<Genre, string> : TypeScript vérifie qu'il y a bien les 13 catégories, ni plus ni moins.
+// L'ordre d'écriture est l'ordre des menus
+export const GENRES: Record<Genre, string> = {
+  roman: "Roman",
+  classique: "Classique",
+  science_fiction: "Science-fiction",
+  fantasy: "Fantasy",
+  policier: "Policier",
+  thriller: "Thriller",
+  jeunesse: "Jeunesse",
+  bd: "BD / Manga",
+  biographie: "Biographie / Témoignage",
+  histoire: "Histoire",
+  developpement_perso: "Développement personnel",
+  poesie_theatre: "Poésie / Théâtre",
+  autre: "Autre",
 };
 
 // Fond + texte de chaque couverture par défaut

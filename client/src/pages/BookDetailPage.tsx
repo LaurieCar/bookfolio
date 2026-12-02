@@ -2,9 +2,8 @@ import { useState, useEffect } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { ArrowLeft, BookOpen, CircleCheck, Trash2 } from "lucide-react";
 import { deleteBook, getBook, updateBook } from "../api";
-import { couleurCouverture, urlCouverture } from "../constants";
-import type { Book, Statut } from "../types";
-import Badge from "../components/ui/Badge";
+import { couleurCouverture, GENRES, urlCouverture } from "../constants";
+import type { Book, Genre, Statut } from "../types";
 import ButtonLink from "../components/ui/ButtonLink";
 import Card from "../components/ui/Card";
 import Loader from "../components/Loader";
@@ -13,6 +12,7 @@ import StatusButton from "../components/StatusButtons";
 import Resume from "../components/Resume";
 import StarRating from "../components/StarRating";
 import Button from "../components/ui/Button";
+import Select from "../components/ui/Select";
 import Textarea from "../components/ui/Textarea";
 
 export default function BookDetailPage() {
@@ -27,6 +27,7 @@ export default function BookDetailPage() {
     null,
   );
   const [erreurNote, setErreurNote] = useState<string | null>(null);
+  const [erreurGenre, setErreurGenre] = useState<string | null>(null);
 
   // « Mon avis » : le texte tapé, l'envoi en cours, le message « Enregistré » et l'erreur
   const [avis, setAvis] = useState("");
@@ -97,9 +98,6 @@ export default function BookDetailPage() {
     { label: "ISBN", valeur: book.isbn },
   ].filter((info) => info.valeur);
 
-  // Catégories des livres : renvoie un tableau
-  const categories = book.categories ? book.categories.split(", ") : [];
-
   // Envoie le nouveau statut du livre et affiche le livre mis à jour
   function changerStatut(nouveau: Statut) {
     setErreurStatut(null); // on efface l'ancienne erreur avant de réessayer
@@ -114,6 +112,16 @@ export default function BookDetailPage() {
     updateBook(book!.id, { rating: note })
       .then(setBook)
       .catch((err: Error) => setErreurNote(err.message));
+  }
+
+  // Enregistre la catégorie dès qu'on change le menu.
+  // Un <select> donne toujours du texte : "" (l'option « Non classé ») devient null
+  function changerGenre(valeur: string) {
+    setErreurGenre(null);
+    const genre = valeur === "" ? null : (valeur as Genre);
+    updateBook(book!.id, { genre })
+      .then(setBook)
+      .catch((err: Error) => setErreurGenre(err.message));
   }
 
   // Enregistre l'avis (un avis vide est enregistré comme « pas d'avis » : null)
@@ -205,17 +213,6 @@ export default function BookDetailPage() {
                 ))}
               </div>
             )}
-            {/* Catégories : la ligne n'apparaît que si le livre en a */}
-            {categories.length > 0 && (
-              <div className="flex flex-wrap items-center gap-2">
-                <p className="mr-2 text-sm font-semibold">Catégories</p>
-                {categories.map((categorie) => (
-                  <Badge key={categorie} className="bg-muted text-ink">
-                    {categorie}
-                  </Badge>
-                ))}
-              </div>
-            )}
             {/* Résumé */}
             <div className="space-y-2">
               <h2 className="font-heading text-lg font-semibold">Résumé</h2>
@@ -242,6 +239,31 @@ export default function BookDetailPage() {
               {erreurStatut && (
                 <p role="alert" className="text-sm text-danger">
                   Le statut n'a pas pu être changé : {erreurStatut}
+                </p>
+              )}
+            </div>
+            {/* Catégorie (étape 13.2) : remplace les pastilles de Google.
+                Juste sous le statut : sa place ne bouge pas quand « Ma note » apparaît ou disparaît.
+                value : la catégorie du livre, ou "" pour « Non classé » (un <select> ne prend pas null).
+                Si l'enregistrement échoue, book ne change pas et le menu revient tout seul à l'ancienne valeur */}
+            <div className="space-y-2">
+              <Select
+                label="Catégorie"
+                value={book.genre ?? ""}
+                onChange={(e) => changerGenre(e.target.value)}
+                className="w-full sm:w-72"
+              >
+                <option value="">Non classé</option>
+                {/* Une option par catégorie, avec les libellés de constants.ts */}
+                {Object.entries(GENRES).map(([valeur, label]) => (
+                  <option key={valeur} value={valeur}>
+                    {label}
+                  </option>
+                ))}
+              </Select>
+              {erreurGenre && (
+                <p role="alert" className="text-sm text-danger">
+                  La catégorie n'a pas pu être enregistrée : {erreurGenre}
                 </p>
               )}
             </div>
