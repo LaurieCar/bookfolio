@@ -1,8 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import { useSearchParams } from "react-router";
-import { getBooks, getStats } from "../api";
-import type { Book, Statut, Stats } from "../types";
-import { MESSAGES_VIDE, STATUTS } from "../constants";
+import { getAuteurs, getBooks, getStats } from "../api";
+import type { Book, Genre, Statut, Stats } from "../types";
+import { GENRES, MESSAGES_VIDE, STATUTS } from "../constants";
 import Button from "../components/ui/Button";
 import ButtonLink from "../components/ui/ButtonLink";
 import BookCard from "../components/BookCard";
@@ -10,6 +10,9 @@ import Loader from "../components/Loader";
 import EmptyState from "../components/EmptyState";
 import StatutsTabs from "../components/StatutsTabs";
 import SearchBar from "../components/SearchBar";
+import FiltresBibliotheque, {
+  type ChoixGenre,
+} from "../components/FiltresBibliotheque";
 
 // Transforme le « ?statut=… » de l'adresse en statut d'onglet.
 // On vérifie que c'est un vrai statut (une clé de STATUTS) : n'importe qui peut taper
@@ -21,22 +24,44 @@ function lireStatut(valeur: string | null): Statut | "" {
     : "";
 }
 
+// Même principe pour « ?genre=… » : une clé de GENRES, "aucun" (« Non classé »), sinon "" (« Toutes »)
+function lireGenre(valeur: string | null): ChoixGenre {
+  if (valeur === "aucun") return "aucun";
+  return valeur !== null && Object.hasOwn(GENRES, valeur)
+    ? (valeur as Genre)
+    : "";
+}
+
 export default function LibraryPage() {
   // la liste des livres
   const [books, setBooks] = useState<Book[]>([]);
   // Nombre total de livres
   const [stats, setStats] = useState<Stats | null>(null);
-  // L'onglet choisi est rangé dans l'adresse (/bibliotheque?statut=lu), pas dans un useState :
-  // un lien de l'accueil peut ainsi ouvrir directement le bon onglet. "" = Tous
+  // L'onglet et les filtres sont rangés dans l'adresse
+  // (/bibliotheque?statut=lu&genre=policier&auteur=Annie+Ernaux), pas dans des useState :
+  // un lien peut ainsi ouvrir directement la bonne vue. "" = Tous / Toutes
   const [searchParams, setSearchParams] = useSearchParams();
   const status = lireStatut(searchParams.get("statut"));
+  const genre = lireGenre(searchParams.get("genre"));
+  const auteur = searchParams.get("auteur") ?? "";
 
-  // Clic sur un onglet : on change l'adresse, et la page se réaffiche avec le nouveau statut.
+  // Change un seul paramètre de l'adresse, en gardant les autres
+  // (sinon choisir un onglet effacerait les filtres, et inversement).
+  // new URLSearchParams(searchParams) : une copie, qu'on modifie avant de la donner à React Router.
+  // Valeur vide → on retire le paramètre, pour garder une adresse propre.
   // replace: true : remplace l'adresse au lieu d'en ajouter une à l'historique,
-  // ainsi le bouton « Retour » du navigateur ramène à la page d'avant, pas à l'onglet d'avant
-  function changerStatut(nouveau: Statut | "") {
-    setSearchParams(nouveau ? { statut: nouveau } : {}, { replace: true });
+  // ainsi le bouton « Retour » du navigateur ramène à la page d'avant, pas au filtre d'avant
+  function changerParam(cle: string, valeur: string) {
+    const params = new URLSearchParams(searchParams);
+    if (valeur) params.set(cle, valeur);
+    else params.delete(cle);
+    setSearchParams(params, { replace: true });
   }
+
+  // Un filtre (catégorie ou auteur) est-il actif ?
+  const filtreActif = genre !== "" || auteur !== "";
+  // Les auteurs du menu « Auteur »
+  const [auteurs, setAuteurs] = useState<string[]>([]);
   // Chargement en cours
   const [loading, setLoading] = useState(true);
   // Les erreurs
@@ -46,28 +71,47 @@ export default function LibraryPage() {
   // Référence vers le champ de recherche (l'élément <input> du DOM), pour lui redonner le focus
   const champRecherche = useRef<HTMLInputElement>(null);
 
-  // Vide la recherche et remet le curseur dans le champ :
-  // le bouton « Effacer » disparaît, le focus clavier ne doit pas se perdre
-  function effacerRecherche() {
-    setQ("");
+  // Retire les 2 filtres (catégorie, auteur), mais garde l'onglet et la recherche.
+  // Les 2 paramètres sont retirés d'un coup : deux changerParam de suite ne marcheraient pas,
+  // le 2ᵉ repartirait de l'ancienne adresse et remettrait le 1ᵉʳ filtre.
+  // Le bouton « Effacer les filtres » disparaît : on met le focus dans la recherche, juste au-dessus
+  function effacerFiltres() {
+    const params = new URLSearchParams(searchParams);
+    params.delete("genre");
+    params.delete("auteur");
+    setSearchParams(params, { replace: true });
     champRecherche.current?.focus();
   }
 
-  // à chaque changement de statut, se recharge automatiquement
+  // État vide : on retire tout ce qui restreint la liste (recherche et filtres), sauf l'onglet.
+  // Le bouton de l'état vide disparaît avec les livres qui reviennent : effacerFiltres
+  // remet le curseur dans la recherche, pour que le focus clavier ne se perde pas
+  function toutEffacer() {
+    effacerFiltres();
+    setQ("");
+  }
+
+  // Se recharge automatiquement à chaque changement d'onglet, de recherche ou de filtre
   useEffect(() => {
-    getBooks(status, q)
+    getBooks(status, q, {
+      genre: genre || undefined, // "" (Toutes) → pas de filtre
+      auteur: auteur || undefined,
+    })
       .then((livres) => {
         setBooks(livres);
         setError(null); // le chargement a réussi : on retire l'ancien bandeau d'erreur
       })
       .catch((err: Error) => setError(err.message))
       .finally(() => setLoading(false));
-  }, [status, q]);
+  }, [status, q, genre, auteur]);
 
-  // Les stats (total, compteurs par statut)
+  // Les stats (total, compteurs par statut) et la liste des auteurs, une seule fois
   useEffect(() => {
     getStats()
       .then(setStats)
+      .catch((err: Error) => setError(err.message));
+    getAuteurs()
+      .then(setAuteurs)
       .catch((err: Error) => setError(err.message));
   }, []);
 
@@ -98,7 +142,7 @@ export default function LibraryPage() {
         {stats && (
           <StatutsTabs
             current={status}
-            onChange={changerStatut}
+            onChange={(nouveau) => changerParam("statut", nouveau)}
             counts={stats.parStatut}
           />
         )}
@@ -106,6 +150,22 @@ export default function LibraryPage() {
         <div className="w-full md:w-96">
           <SearchBar ref={champRecherche} value={q} onChange={setQ} />
         </div>
+      </div>
+      {/* Filtres (étape 13.4) : absents de la maquette, placés sous les onglets.
+          Le bouton n'apparaît que si un filtre est actif */}
+      <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end">
+        <FiltresBibliotheque
+          genre={genre}
+          auteur={auteur}
+          auteurs={auteurs}
+          onChangeGenre={(nouveau) => changerParam("genre", nouveau)}
+          onChangeAuteur={(nouveau) => changerParam("auteur", nouveau)}
+        />
+        {filtreActif && (
+          <Button variant="secondary" onClick={effacerFiltres}>
+            Effacer les filtres
+          </Button>
+        )}
       </div>
       {/* Erreur : un bandeau au-dessus de la grille, le reste de la page reste affiché */}
       {error && (
@@ -126,13 +186,21 @@ export default function LibraryPage() {
       {error ? null : books.length === 0 ? (
         <EmptyState
           message={
-            q ? `Aucun livre ne correspond à « ${q} »` : MESSAGES_VIDE[status]
+            filtreActif
+              ? "Aucun livre ne correspond à ces filtres"
+              : q
+                ? `Aucun livre ne correspond à « ${q} »`
+                : MESSAGES_VIDE[status]
           }
         >
-          {/* Une sortie : vider la recherche fait réapparaître les livres */}
-          {q && (
-            <Button variant="secondary" onClick={effacerRecherche}>
-              Effacer la recherche
+          {/* Une sortie : tout effacer fait réapparaître les livres de l'onglet */}
+          {(q || filtreActif) && (
+            <Button variant="secondary" onClick={toutEffacer}>
+              {q && filtreActif
+                ? "Effacer la recherche et les filtres"
+                : filtreActif
+                  ? "Effacer les filtres"
+                  : "Effacer la recherche"}
             </Button>
           )}
         </EmptyState>
