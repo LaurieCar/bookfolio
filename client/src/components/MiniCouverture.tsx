@@ -5,7 +5,7 @@ interface MiniCouvertureProps {
   titre: string; // le titre du livre (texte alternatif, ou écrit sur la couverture par défaut)
   coverUrl: string | null; // l'image Google, ou null : couverture par défaut
   couleur: number; // un nombre pour choisir la couleur par défaut (l'id du livre, ou sa position)
-  // sm : 64 px de large (résultats de recherche) ; md : 84 px, avec l'icône (accueil)
+  // sm : 64 px de large ; md : 84 px, avec l'icône (accueil, résultats de recherche)
   taille?: "sm" | "md";
 }
 

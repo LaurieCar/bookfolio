@@ -51,18 +51,20 @@ export default function SearchResult({
   }
 
   return (
-    // flex-wrap : sur téléphone, la zone de droite passe sous le titre au lieu de l'écraser
-    <Card className="p-4 flex flex-wrap items-center gap-x-5 gap-y-3">
+    // 2 colonnes : la couverture à gauche, tout le reste à droite
+    <Card className="p-4 flex items-center gap-5">
       {/* Petite couverture : l'image, ou un bloc coloré avec le titre en bas */}
       <MiniCouverture
         titre={livre.title}
         coverUrl={livre.cover_url}
         couleur={index}
+        taille="md" // 84 px : à peu près la hauteur du titre + des menus
       />
 
-      {/* Titre et « Auteur · Année » (min-w-0 permet à truncate de couper) */}
-      {/* basis-40 : le bloc garde au moins 160 px avant que la ligne ne se coupe */}
-      <div className="flex-1 min-w-0 basis-40">
+      {/* Titre, « Auteur · Année », puis les menus en dessous :
+          le titre a toute la largeur de la carte, au lieu de partager la ligne avec les menus.
+          min-w-0 permet à truncate de couper un titre vraiment très long */}
+      <div className="flex-1 min-w-0">
         {/* h2 : la page a un h1, on ne saute pas de niveau (le style ne change pas) */}
         <h2 className="font-heading text-lg font-semibold truncate">
           {livre.title}
@@ -70,85 +72,97 @@ export default function SearchResult({
         <p className="text-ink/70 truncate">
           {annee ? `${auteur} · ${annee}` : auteur}
         </p>
-      </div>
 
-      {/* À droite : un des 3 états. Téléphone : toute la largeur, sous le titre */}
-      <div className="w-full sm:w-auto shrink-0">
-        {ajoute ? (
-          // tabIndex={-1} : le span peut recevoir le focus par le code (pas avec Tab)
-          <span
-            ref={messageAjoute}
-            tabIndex={-1}
-            className="inline-flex h-[42px] items-center gap-2 px-4 rounded-control bg-lu text-lu-text font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          >
-            <CircleCheck size={18} aria-hidden="true" />
-            Ajouté !
-          </span>
-        ) : idExistant !== undefined ? (
-          <div className="flex items-center gap-3">
-            <span className="inline-flex h-[42px] items-center gap-2 px-4 rounded-control bg-muted text-sm">
-              <Library size={18} aria-hidden="true" />
-              Déjà dans ta bibliothèque
-            </span>
-            <Link
-              to={`/livre/${idExistant}`}
-              aria-label={`Voir la fiche de « ${livre.title} »`}
-              className="text-sm font-medium text-primary underline"
-            >
-              Voir la fiche
-            </Link>
-          </div>
-        ) : (
-          <div className="flex flex-col items-start sm:items-end gap-1">
-            {/* flex-wrap : sur téléphone, le bouton passe à la ligne si les 2 menus prennent toute la largeur */}
-            <div className="flex flex-wrap items-end gap-3">
-              {/* aria-label : reprend le texte visible et nomme le livre (20 « Statut » sinon) */}
-              <Select
-                label="Statut"
-                aria-label={`Statut de « ${livre.title} »`}
-                value={statut}
-                onChange={(e) => setStatut(e.target.value as Statut)}
-                className="w-32"
+        {/* Sous le titre : un des 3 états */}
+        <div className="mt-3">
+          {ajoute ? (
+            <div className="flex items-center gap-3">
+              {/* tabIndex={-1} : le span peut recevoir le focus par le code (pas avec Tab) */}
+              <span
+                ref={messageAjoute}
+                tabIndex={-1}
+                className="inline-flex h-[42px] items-center gap-2 px-4 rounded-control bg-lu text-lu-text font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
-                {/* Une option par statut, avec les libellés de constants.ts */}
-                {Object.entries(STATUTS).map(([valeur, { label }]) => (
-                  <option key={valeur} value={valeur}>
-                    {label}
-                  </option>
-                ))}
-              </Select>
-              {/* Catégorie (étape 13) : classer le livre dès l'ajout, sans passer par sa fiche */}
-              <Select
-                label="Catégorie"
-                aria-label={`Catégorie de « ${livre.title} »`}
-                value={genre}
-                onChange={(e) => setGenre(e.target.value as Genre | "")}
-                className="w-48"
-              >
-                <option value="">Non classé</option>
-                {Object.entries(GENRES).map(([valeur, label]) => (
-                  <option key={valeur} value={valeur}>
-                    {label}
-                  </option>
-                ))}
-              </Select>
-              <Button
-                onClick={ajouter}
-                disabled={envoi}
-                aria-label={`Ajouter « ${livre.title} »`}
-              >
-                <Plus size={18} aria-hidden="true" />
-                Ajouter
-              </Button>
+                <CircleCheck size={18} aria-hidden="true" />
+                Ajouté !
+              </span>
+              {/* idExistant : la page l'apprend dans la réponse du serveur, juste après l'ajout */}
+              {idExistant !== undefined && (
+                <Link
+                  to={`/livre/${idExistant}`}
+                  aria-label={`Voir la fiche de « ${livre.title} »`}
+                  className="text-sm font-medium text-primary underline"
+                >
+                  Voir la fiche
+                </Link>
+              )}
             </div>
-            {/* role="alert" : le lecteur d'écran lit l'erreur dès qu'elle apparaît (ex. livre en double) */}
-            {erreur && (
-              <p role="alert" className="text-xs text-danger">
-                {erreur}
-              </p>
-            )}
-          </div>
-        )}
+          ) : idExistant !== undefined ? (
+            <div className="flex items-center gap-3">
+              <span className="inline-flex h-[42px] items-center gap-2 px-4 rounded-control bg-muted text-sm">
+                <Library size={18} aria-hidden="true" />
+                Déjà dans ta bibliothèque
+              </span>
+              <Link
+                to={`/livre/${idExistant}`}
+                aria-label={`Voir la fiche de « ${livre.title} »`}
+                className="text-sm font-medium text-primary underline"
+              >
+                Voir la fiche
+              </Link>
+            </div>
+          ) : (
+            <div className="flex flex-col items-start gap-1">
+              {/* flex-wrap : sur téléphone, le bouton passe à la ligne si les 2 menus prennent toute la largeur */}
+              <div className="flex flex-wrap items-end gap-3">
+                {/* aria-label : reprend le texte visible et nomme le livre (20 « Statut » sinon) */}
+                <Select
+                  label="Statut"
+                  aria-label={`Statut de « ${livre.title} »`}
+                  value={statut}
+                  onChange={(e) => setStatut(e.target.value as Statut)}
+                  className="w-32"
+                >
+                  {/* Une option par statut, avec les libellés de constants.ts */}
+                  {Object.entries(STATUTS).map(([valeur, { label }]) => (
+                    <option key={valeur} value={valeur}>
+                      {label}
+                    </option>
+                  ))}
+                </Select>
+                {/* Catégorie (étape 13) : classer le livre dès l'ajout, sans passer par sa fiche */}
+                <Select
+                  label="Catégorie"
+                  aria-label={`Catégorie de « ${livre.title} »`}
+                  value={genre}
+                  onChange={(e) => setGenre(e.target.value as Genre | "")}
+                  className="w-48"
+                >
+                  <option value="">Non classé</option>
+                  {Object.entries(GENRES).map(([valeur, label]) => (
+                    <option key={valeur} value={valeur}>
+                      {label}
+                    </option>
+                  ))}
+                </Select>
+                <Button
+                  onClick={ajouter}
+                  disabled={envoi}
+                  aria-label={`Ajouter « ${livre.title} »`}
+                >
+                  <Plus size={18} aria-hidden="true" />
+                  Ajouter
+                </Button>
+              </div>
+              {/* role="alert" : le lecteur d'écran lit l'erreur dès qu'elle apparaît (ex. livre en double) */}
+              {erreur && (
+                <p role="alert" className="text-xs text-danger">
+                  {erreur}
+                </p>
+              )}
+            </div>
+          )}
+        </div>
       </div>
     </Card>
   );

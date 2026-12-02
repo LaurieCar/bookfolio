@@ -1,13 +1,7 @@
 import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import { Search } from "lucide-react";
 import { addBook, getBooks, searchGoogleBooks } from "../api";
-import type {
-  Book,
-  ChampRecherche,
-  Genre,
-  InfosLivre,
-  Statut,
-} from "../types";
+import type { Book, ChampRecherche, Genre, InfosLivre, Statut } from "../types";
 import Card from "../components/ui/Card";
 import Input from "../components/ui/Input";
 import Button from "../components/ui/Button";
@@ -92,7 +86,10 @@ export default function AddBookPage() {
   // Ajoute un livre, puis le note comme « ajouté ».
   // On renvoie la promesse : SearchResult affiche l'erreur s'il y en a une (409…)
   function ajouter(livre: InfosLivre, status: Statut, genre: Genre | null) {
-    return addBook({ ...livre, status, genre }).then(() => {
+    return addBook({ ...livre, status, genre }).then((nouveau) => {
+      // Le serveur renvoie le livre créé, avec son id : on l'ajoute à mesLivres,
+      // ainsi le résultat connaît son id et peut afficher « Voir la fiche »
+      setMesLivres((anciens) => [...anciens, nouveau]);
       const googleId = livre.google_id;
       if (googleId) setAjoutes((anciens) => [...anciens, googleId]);
     });
