@@ -5,15 +5,16 @@ import Card from "./ui/Card";
 import Button from "./ui/Button";
 import Select from "./ui/Select";
 import MiniCouverture from "./MiniCouverture";
-import { STATUTS } from "../constants";
-import type { InfosLivre, Statut } from "../types";
+import { GENRES, STATUTS } from "../constants";
+import type { Genre, InfosLivre, Statut } from "../types";
 
 interface SearchResultProps {
   livre: InfosLivre; // le livre trouvé sur Google Books
   index: number; // sa position dans la liste (pour la couleur de la couverture)
   idExistant?: number; // l'id du livre s'il est déjà dans ma bibliothèque
   ajoute: boolean; // true s'il vient d'être ajouté pendant la visite
-  onAjouter: (status: Statut) => Promise<void>; // fournie par la page
+  // fournie par la page ; genre null = « Non classé »
+  onAjouter: (status: Statut, genre: Genre | null) => Promise<void>;
 }
 
 export default function SearchResult({
@@ -23,8 +24,10 @@ export default function SearchResult({
   ajoute,
   onAjouter,
 }: SearchResultProps) {
-  // Chaque résultat garde son propre choix de statut, son envoi et son erreur
+  // Chaque résultat garde son propre choix de statut et de catégorie, son envoi et son erreur
   const [statut, setStatut] = useState<Statut>("a_lire");
+  // "" = « Non classé » (un <select> ne prend pas null) ; transformé en null à l'envoi
+  const [genre, setGenre] = useState<Genre | "">("");
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
 
@@ -42,7 +45,7 @@ export default function SearchResult({
   function ajouter() {
     setEnvoi(true);
     setErreur(null);
-    onAjouter(statut)
+    onAjouter(statut, genre || null)
       .catch((err: Error) => setErreur(err.message)) // ex. le 409 (doublon)
       .finally(() => setEnvoi(false));
   }
@@ -97,7 +100,8 @@ export default function SearchResult({
           </div>
         ) : (
           <div className="flex flex-col items-start sm:items-end gap-1">
-            <div className="flex items-end gap-3">
+            {/* flex-wrap : sur téléphone, le bouton passe à la ligne si les 2 menus prennent toute la largeur */}
+            <div className="flex flex-wrap items-end gap-3">
               {/* aria-label : reprend le texte visible et nomme le livre (20 « Statut » sinon) */}
               <Select
                 label="Statut"
@@ -108,6 +112,21 @@ export default function SearchResult({
               >
                 {/* Une option par statut, avec les libellés de constants.ts */}
                 {Object.entries(STATUTS).map(([valeur, { label }]) => (
+                  <option key={valeur} value={valeur}>
+                    {label}
+                  </option>
+                ))}
+              </Select>
+              {/* Catégorie (étape 13) : classer le livre dès l'ajout, sans passer par sa fiche */}
+              <Select
+                label="Catégorie"
+                aria-label={`Catégorie de « ${livre.title} »`}
+                value={genre}
+                onChange={(e) => setGenre(e.target.value as Genre | "")}
+                className="w-48"
+              >
+                <option value="">Non classé</option>
+                {Object.entries(GENRES).map(([valeur, label]) => (
                   <option key={valeur} value={valeur}>
                     {label}
                   </option>

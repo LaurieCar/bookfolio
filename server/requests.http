@@ -62,6 +62,26 @@ Content-Type: application/json
   "page_count": 600
 }
 
+### Ajouter un livre déjà classé (→ 201, genre "thriller")
+POST {{api}}/books
+Content-Type: application/json
+
+{
+  "title": "Test catégorie",
+  "authors": "Inconnu",
+  "status": "a_lire",
+  "genre": "thriller"
+}
+
+### Ajouter avec une catégorie inconnue (→ 400)
+POST {{api}}/books
+Content-Type: application/json
+
+{
+  "title": "Test",
+  "genre": "essai"
+}
+
 ### Ajouter sans titre (→ 400)
 POST {{api}}/books
 Content-Type: application/json

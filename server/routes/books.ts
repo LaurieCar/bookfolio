@@ -107,6 +107,7 @@ router.post("/", (req, res) => {
     isbn,
     categories,
     status = "a_lire",
+    genre = null, // facultatif : choisi sur la page Ajouter, sinon « Non classé »
   } = req.body as Partial<Book>;
 
   // si titre manquant ou avec que des espaces
@@ -117,14 +118,18 @@ router.post("/", (req, res) => {
   if (!STATUTS.includes(status))
     return res.status(400).json({ error: "Statut invalide" });
 
+  // si mauvaise catégorie (même règle que le PUT : une clé de GENRES, ou null)
+  if (genre !== null && !GENRES.includes(genre))
+    return res.status(400).json({ error: "Catégorie invalide" });
+
   const insert = db.prepare(`
     INSERT INTO books (
       google_id, title, authors, description, cover_url,
-      page_count, published_date, isbn, categories, status
+      page_count, published_date, isbn, categories, status, genre
     )
     VALUES (
       @google_id, @title, @authors, @description, @cover_url,
-      @page_count, @published_date, @isbn, @categories, @status
+      @page_count, @published_date, @isbn, @categories, @status, @genre
     )
   `);
 
@@ -140,6 +145,7 @@ router.post("/", (req, res) => {
       isbn: isbn ?? null,
       categories: categories ?? null,
       status: status,
+      genre: genre,
     });
 
     // on relit le livre créé pour le renvoyer au client

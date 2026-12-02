@@ -73,8 +73,10 @@ export const getAuteurs = () => request<string[]>("/api/books/auteurs");
 export const getBook = (id: number | string) =>
   request<Book>(`/api/books/${id}`);
 
-// Le livre trouvé sur Google + le statut choisi
-export const addBook = (book: InfosLivre & { status: Statut }) =>
+// Le livre trouvé sur Google + le statut et la catégorie choisis (null = « Non classé »)
+export const addBook = (
+  book: InfosLivre & { status: Statut; genre: Genre | null },
+) =>
   request<Book>("/api/books", { method: "POST", body: JSON.stringify(book) });
 
 // Seulement les champs à changer, par exemple { rating: 4 }

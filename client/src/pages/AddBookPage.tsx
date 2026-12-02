@@ -1,7 +1,13 @@
 import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import { Search } from "lucide-react";
 import { addBook, getBooks, searchGoogleBooks } from "../api";
-import type { Book, ChampRecherche, InfosLivre, Statut } from "../types";
+import type {
+  Book,
+  ChampRecherche,
+  Genre,
+  InfosLivre,
+  Statut,
+} from "../types";
 import Card from "../components/ui/Card";
 import Input from "../components/ui/Input";
 import Button from "../components/ui/Button";
@@ -85,8 +91,8 @@ export default function AddBookPage() {
 
   // Ajoute un livre, puis le note comme « ajouté ».
   // On renvoie la promesse : SearchResult affiche l'erreur s'il y en a une (409…)
-  function ajouter(livre: InfosLivre, status: Statut) {
-    return addBook({ ...livre, status }).then(() => {
+  function ajouter(livre: InfosLivre, status: Statut, genre: Genre | null) {
+    return addBook({ ...livre, status, genre }).then(() => {
       const googleId = livre.google_id;
       if (googleId) setAjoutes((anciens) => [...anciens, googleId]);
     });
@@ -171,7 +177,7 @@ export default function AddBookPage() {
                     livre.google_id !== null &&
                     ajoutes.includes(livre.google_id)
                   }
-                  onAjouter={(status) => ajouter(livre, status)}
+                  onAjouter={(status, genre) => ajouter(livre, status, genre)}
                 />
               ))}
             </div>
