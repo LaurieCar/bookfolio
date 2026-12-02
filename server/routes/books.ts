@@ -1,11 +1,30 @@
 import { Router } from "express";
 import Database from "better-sqlite3";
 import db from "../db.ts";
-import type { Book } from "../types.ts";
+import type { Book, Genre } from "../types.ts";
 
 const router = Router();
 
 const STATUTS: string[] = ["a_lire", "en_cours", "lu"];
+
+// Les catégories acceptées par le PUT.
+// Genre[] : TypeScript refuse une faute de frappe (« polcier ») ; mais il ne vérifie pas
+// qu'on n'en a oublié aucune : si on ajoute un genre dans types.ts, l'ajouter ici aussi
+const GENRES: Genre[] = [
+  "roman",
+  "classique",
+  "science_fiction",
+  "fantasy",
+  "policier",
+  "thriller",
+  "jeunesse",
+  "bd",
+  "biographie",
+  "histoire",
+  "developpement_perso",
+  "poesie_theatre",
+  "autre",
+];
 
 // GET /api/books : lister (avec des filtres)
 router.get("/", (req, res) => {
@@ -131,6 +150,11 @@ router.put("/:id", (req, res) => {
       .status(400)
       .json({ error: "La note doit être comprise entre 1 et 5" });
 
+  // validation catégorie : une des clés de GENRES, ou null (« Non classé »)
+  const genreValide = update.genre === null || GENRES.includes(update.genre);
+  if (!genreValide)
+    return res.status(400).json({ error: "Catégorie invalide" });
+
   // UPDATE de la requete
   db.prepare(
     `
@@ -138,6 +162,7 @@ router.put("/:id", (req, res) => {
         SET status = @status,
         rating = @rating,
         review = @review,
+        genre = @genre,
         updated_at = CURRENT_TIMESTAMP
         WHERE id = @id
         `,
@@ -146,6 +171,7 @@ router.put("/:id", (req, res) => {
     status: update.status,
     rating: update.rating,
     review: update.review,
+    genre: update.genre,
   });
 
   // réponse

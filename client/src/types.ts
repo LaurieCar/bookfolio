@@ -2,6 +2,7 @@
 // si la forme d'un livre change, le client et le serveur restent d'accord
 export type {
   Statut,
+  Genre,
   ChampRecherche,
   InfosLivre,
   Book,

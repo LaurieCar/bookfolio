@@ -29,4 +29,20 @@ db.exec(`
   )
 `);
 
+// ───── Migrations : les colonnes ajoutées après la création de la table ─────
+// CREATE TABLE IF NOT EXISTS ne touche pas une table qui existe déjà :
+// pour ajouter une colonne à une base qui contient des livres, il faut ALTER TABLE.
+
+// La liste des colonnes actuelles de la table books (une ligne par colonne, son nom dans « name »)
+const colonnes = db.prepare("PRAGMA table_info(books)").all() as {
+  name: string;
+}[];
+
+// genre (étape 13) : ma catégorie à moi (« policier »…), null = « Non classé ».
+// On ne l'ajoute qu'une fois : au 2ᵉ démarrage, la colonne existe et SQLite refuserait de la recréer.
+// Les livres déjà présents reçoivent null. Les valeurs autorisées sont vérifiées par le serveur (routes/books.ts)
+if (!colonnes.some((colonne) => colonne.name === "genre")) {
+  db.exec("ALTER TABLE books ADD COLUMN genre TEXT");
+}
+
 export default db;

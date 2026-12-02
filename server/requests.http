@@ -85,6 +85,24 @@ Content-Type: application/json
 
 { "rating": 7 }
 
+### Classer le livre 1 en "policier" (→ 200, genre "policier")
+PUT {{api}}/books/1
+Content-Type: application/json
+
+{ "genre": "policier" }
+
+### Retirer la catégorie (→ 200, genre null = « Non classé »)
+PUT {{api}}/books/1
+Content-Type: application/json
+
+{ "genre": null }
+
+### Catégorie inconnue (→ 400)
+PUT {{api}}/books/1
+Content-Type: application/json
+
+{ "genre": "essai" }
+
 ### Livre inexistant (→ 404)
 PUT {{api}}/books/9999
 Content-Type: application/json

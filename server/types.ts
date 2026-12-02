@@ -1,6 +1,23 @@
 // Les 3 statuts possibles d'un livre
 export type Statut = "a_lire" | "en_cours" | "lu";
 
+// Les 13 catégories possibles d'un livre (choisies par moi, pas par Google).
+// Les libellés affichés (« Policier », « BD / Manga »…) sont côté client, dans constants.ts
+export type Genre =
+  | "roman"
+  | "classique"
+  | "science_fiction"
+  | "fantasy"
+  | "policier"
+  | "thriller"
+  | "jeunesse"
+  | "bd"
+  | "biographie"
+  | "histoire"
+  | "developpement_perso"
+  | "poesie_theatre"
+  | "autre";
+
 // Où chercher dans Google Books : partout, dans le titre ou dans l'auteur
 export type ChampRecherche = "tout" | "titre" | "auteur";
 
@@ -24,6 +41,7 @@ export interface Book extends InfosLivre {
   status: Statut;
   rating: number | null;
   review: string | null;
+  genre: Genre | null; // null = « Non classé »
   created_at: string;
   updated_at: string;
 }
