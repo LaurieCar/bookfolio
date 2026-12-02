@@ -115,6 +115,9 @@ export default function LibraryPage() {
       .catch((err: Error) => setError(err.message));
   }, []);
 
+  // Aucun livre du tout dans la bibliothèque (pas seulement dans l'onglet ou avec ces filtres)
+  const bibliothequeVide = stats?.total === 0;
+
   if (loading) return <Loader />;
 
   return (
@@ -136,37 +139,44 @@ export default function LibraryPage() {
         </div>
         <ButtonLink to="/ajouter">+ Ajouter un livre</ButtonLink>
       </div>
-      {/* Téléphone : onglets puis recherche, l'un sous l'autre. À partir de md (768 px) : sur une ligne */}
-      <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-        {/* Stats des livres */}
-        {stats && (
-          <StatutsTabs
-            current={status}
-            onChange={(nouveau) => changerParam("statut", nouveau)}
-            counts={stats.parStatut}
-          />
-        )}
-        {/* Barre de recherche */}
-        <div className="w-full md:w-96">
-          <SearchBar ref={champRecherche} value={q} onChange={setQ} />
-        </div>
-      </div>
-      {/* Filtres (étape 13.4) : absents de la maquette, placés sous les onglets.
-          Le bouton n'apparaît que si un filtre est actif */}
-      <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end">
-        <FiltresBibliotheque
-          genre={genre}
-          auteur={auteur}
-          auteurs={auteurs}
-          onChangeGenre={(nouveau) => changerParam("genre", nouveau)}
-          onChangeAuteur={(nouveau) => changerParam("auteur", nouveau)}
-        />
-        {filtreActif && (
-          <Button variant="secondary" onClick={effacerFiltres}>
-            Effacer les filtres
-          </Button>
-        )}
-      </div>
+      {/* Bibliothèque vide : pas d'onglets (tous à 0) ni de filtres, seulement l'état vide plus bas */}
+      {!bibliothequeVide && (
+        <>
+          {/* Téléphone : onglets puis recherche, l'un sous l'autre. À partir de md (768 px) : sur une ligne */}
+          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+            {/* Stats des livres */}
+            {stats && (
+              <StatutsTabs
+                current={status}
+                onChange={(nouveau) => changerParam("statut", nouveau)}
+                counts={stats.parStatut}
+              />
+            )}
+            {/* Barre de recherche */}
+            <div className="w-full md:w-96">
+              <SearchBar ref={champRecherche} value={q} onChange={setQ} />
+            </div>
+          </div>
+          {/* Filtres (étape 13.4) : absents de la maquette, placés sous les onglets.
+              Le bouton n'apparaît que si un filtre est actif, et qu'il reste des livres
+              (sinon c'est l'état vide, plus bas, qui propose de tout effacer : pas deux fois le même bouton).
+              mt-6 : un peu plus d'espace qu'entre un libellé et son champ, les filtres forment leur propre groupe */}
+          <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end">
+            <FiltresBibliotheque
+              genre={genre}
+              auteur={auteur}
+              auteurs={auteurs}
+              onChangeGenre={(nouveau) => changerParam("genre", nouveau)}
+              onChangeAuteur={(nouveau) => changerParam("auteur", nouveau)}
+            />
+            {filtreActif && books.length > 0 && (
+              <Button variant="secondary" onClick={effacerFiltres}>
+                Effacer les filtres
+              </Button>
+            )}
+          </div>
+        </>
+      )}
       {/* Erreur : un bandeau au-dessus de la grille, le reste de la page reste affiché */}
       {error && (
         <p
@@ -176,8 +186,9 @@ export default function LibraryPage() {
           Un problème est survenu : {error}
         </p>
       )}
-      {/* Nombre de livres affichés (caché en cas d'erreur : il serait faux) */}
-      {!error && (
+      {/* Nombre de livres affichés (caché en cas d'erreur : il serait faux,
+          et quand il n'y a aucun livre : « 0 livre » répéterait le message de l'état vide) */}
+      {!error && books.length > 0 && (
         <p className="mt-6 mb-4 text-sm text-ink/70">
           {books.length} livre{books.length > 1 ? "s" : ""}
         </p>
@@ -186,7 +197,9 @@ export default function LibraryPage() {
       {error ? null : books.length === 0 ? (
         <EmptyState
           message={
-            filtreActif
+            bibliothequeVide
+              ? MESSAGES_VIDE[""] // même avec ?statut=lu dans l'adresse : « bibliothèque vide »
+              : filtreActif
               ? "Aucun livre ne correspond à ces filtres"
               : q
                 ? `Aucun livre ne correspond à « ${q} »`

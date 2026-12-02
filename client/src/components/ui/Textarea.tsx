@@ -23,7 +23,7 @@ export default function Textarea({
       {/* Même style qu'Input, mais une hauteur minimale au lieu de h-[46px] */}
       <textarea
         id={id}
-        className={`min-h-[150px] w-full p-3 rounded-control bg-white border border-line placeholder:text-ink/70 focus-visible:outline-2 focus-visible:outline-primary ${className}`}
+        className={`min-h-[150px] w-full p-3 rounded-control bg-white border border-field placeholder:text-ink/70 focus-visible:outline-2 focus-visible:outline-primary ${className}`}
         {...props}
       />
     </div>

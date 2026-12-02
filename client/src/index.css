@@ -15,6 +15,9 @@
      (Vert clair, Pêche clair et Lavande clair = fonds des badges, voir Statuts) */
   --color-muted: #f1f5f9; /* Gris clair : surfaces neutres */
   --color-line: #cbd5e1; /* Gris moyen : bordures, éléments inactifs */
+  /* Bordure des champs (Input, Select, Textarea), ajoutée le 02/12 : un champ doit se voir,
+     il faut 3:1 (WCAG). line ne fait que 1,48:1 sur blanc ; field fait 3,26:1 sur blanc, 3,05:1 sur crème */
+  --color-field: #8090a4;
 
   /* Statuts de lecture : fond + texte */
   --color-a-lire: #e9e4f7; /* Lavande clair */

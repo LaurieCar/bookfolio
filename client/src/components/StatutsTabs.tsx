@@ -22,8 +22,10 @@ export default function StatutsTabs({
   const total = counts.a_lire + counts.en_cours + counts.lu;
 
   return (
-    // max-w-full + overflow-x-auto : si les onglets ne tiennent pas (téléphone), on les fait défiler
-    <div className="inline-flex max-w-full overflow-x-auto gap-1 p-1 bg-white border border-line rounded-control">
+    // Téléphone : 4 colonnes égales sur toute la largeur, le nombre sous le libellé
+    // (en ligne, les 4 onglets faisaient 449 px pour 357 de place : « Lus » était coupé).
+    // À partir de sm (640 px) : sur une ligne, comme sur la maquette
+    <div className="grid grid-cols-4 sm:inline-flex max-w-full gap-1 p-1 bg-white border border-line rounded-control">
       {ONGLETS.map((onglet) => {
         const actif = onglet.valeur === current;
         const nombre = onglet.valeur === "" ? total : counts[onglet.valeur];
@@ -35,7 +37,9 @@ export default function StatutsTabs({
             aria-pressed={actif}
             onClick={() => onChange(onglet.valeur)}
             // whitespace-nowrap : « À lire » ne se coupe jamais en deux lignes
-            className={`flex items-center gap-2 whitespace-nowrap px-4 py-2 rounded-control font-medium cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary ${
+            // flex-col sm:flex-row : nombre sous le libellé sur téléphone, à côté ensuite ;
+            // text-sm et px-2 sur téléphone pour que « En cours » tienne dans sa colonne
+            className={`flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 whitespace-nowrap px-2 sm:px-4 py-1.5 sm:py-2 text-sm sm:text-base rounded-control font-medium cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary ${
               actif ? "bg-primary text-white" : "text-ink"
             }`}
           >

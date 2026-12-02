@@ -29,8 +29,9 @@ export default function FiltresBibliotheque({
     auteur && !auteurs.includes(auteur) ? [auteur, ...auteurs] : auteurs;
 
   return (
-    // Téléphone : les menus l'un sous l'autre. À partir de sm (640 px) : côte à côte
-    <div className="flex flex-col gap-4 sm:flex-row">
+    // Côte à côte dès le téléphone (2 colonnes égales) : l'un sous l'autre, ils repoussaient
+    // le premier livre en bas de l'écran. À partir de sm (640 px) : chacun garde sa largeur (sm:w-60)
+    <div className="grid grid-cols-2 gap-3 sm:flex sm:gap-4">
       <Select
         label="Catégorie"
         value={genre}
