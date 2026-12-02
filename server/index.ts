@@ -3,7 +3,6 @@ import express, {
   type Response,
   type NextFunction,
 } from "express";
-import cors from "cors";
 import "./db.ts"; // ouvre la base et crée la table au démarrage
 import booksRouter from "./routes/books.ts";
 import searchRouter from "./routes/search.ts";
@@ -12,7 +11,9 @@ import statsRouter from "./routes/stats.ts";
 const app = express();
 const PORT = 3001;
 
-app.use(cors());
+// Pas de CORS : le client passe par le proxy Vite (/api), donc le navigateur
+// voit une seule origine. Sans en-tête CORS, un autre site ouvert dans le navigateur
+// ne peut pas lire ni modifier mes livres sur localhost:3001
 app.use(express.json()); // pour lire le JSON envoyé par le client
 
 app.get("/api/health", (req, res) => {
