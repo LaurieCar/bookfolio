@@ -8,7 +8,7 @@ description: Clôturer une séance de travail sur BookFolio en relisant le code 
 ## 1. Voir ce qui a été fait
 
 - Lancer `git status`, `git diff` et `git log --oneline -10` pour repérer le travail de la séance (fichiers modifiés et commits du jour).
-- Repérer le **premier commit de la séance** (le plus ancien du jour, avec `git log --since=<date du jour> --reverse --format="%h %ad %s" --date=short`). La base de la relecture est son parent : `<premier>^`.
+- Repérer le **premier commit de la séance** (le plus ancien du jour, avec `git log --since="<AAAA-MM-JJ> 00:00" --reverse --format="%h %ad %s" --date=short`). ⚠️ Garder `00:00` : sans heure, git prend l'heure actuelle et ne trouve aucun commit de la journée. La base de la relecture est son parent : `<premier>^`.
 - Tenir compte aussi de ce qui a été dit dans la conversation : notions apprises, décisions prises, problèmes rencontrés.
 
 ## 2. Relire le code de la séance (`/code-review`)
@@ -16,7 +16,7 @@ description: Clôturer une séance de travail sur BookFolio en relisant le code 
 Décidé le 03/12 : relecture **automatique**, au niveau **moyen**, sauf si la séance n'a pas touché au code.
 
 - **Sauter cette étape** (et le dire en une ligne dans le résumé) si aucun commit de la séance ni aucun changement en cours ne touche `server/` ou `client/` (vérifier avec `git diff --name-only <premier>^ HEAD` et `git status`).
-- Sinon, lancer le skill `code-review` (outil Skill) au niveau `medium`, sur **tout ce que la séance a changé** : les commits de la séance **et** les changements pas encore commités. Les commits étant déjà faits, la relecture « par défaut » (changements en cours) ne suffit pas : lui donner la plage `<premier>^..HEAD` comme cible. Si le skill n'accepte pas de plage de commits, lui donner à la place la liste des fichiers de `server/` et `client/` modifiés pendant la séance.
+- Sinon, lancer le skill `code-review` (outil Skill) au niveau `medium`, sur **tout ce que la séance a changé** : les commits de la séance **et** les changements pas encore commités. Les commits étant déjà faits, la relecture « par défaut » (changements en cours) ne suffit pas : lui donner la plage `<premier>^..HEAD` comme cible (arguments `medium <premier>^..HEAD`, testé le 03/12 : ça marche). Si le skill n'accepte pas de plage de commits, lui donner à la place la liste des fichiers de `server/` et `client/` modifiés pendant la séance.
 - **Ne rien corriger** pendant la fin de séance (pas de `--fix`) : on ne fait que noter.
 - Ajouter **chaque point** relevé dans `docs/10-revue-de-code.md`, section « 🔍 À trier », sous un titre daté `### JJ/MM/AAAA · Séance N`, au format du fichier :
   - `- [ ] **gravité** · [fichier:ligne](chemin#Lligne) : le problème, en une ou deux phrases simples (et ce qui arriverait concrètement)`
