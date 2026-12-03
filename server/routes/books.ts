@@ -1,7 +1,7 @@
 import { Router } from "express";
 import Database from "better-sqlite3";
 import db from "../db.ts";
-import type { Book, Genre } from "../types.ts";
+import type { Book, Genre, Statut } from "../types.ts";
 
 const router = Router();
 
@@ -26,6 +26,31 @@ const GENRES: Genre[] = [
   "poesie_theatre",
   "autre",
 ];
+
+// La date du jour en heure française, au format "2026-12-03".
+// toISOString() donnerait l'heure de Londres (UTC) : un livre fini à 0 h 30 serait daté de la veille.
+// "sv-SE" (suédois) est une astuce connue : c'est la langue qui écrit les dates en AAAA-MM-JJ
+function aujourdhui(): string {
+  return new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" });
+}
+
+// Une date est valide si elle est null (inconnue), ou si c'est un vrai jour au format AAAA-MM-JJ, pas dans le futur
+function dateValide(date: unknown): boolean {
+  if (date === null) return true;
+  if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
+  // "2026-02-30" a le bon format mais n'existe pas : JavaScript le transforme en 2 mars,
+  // donc la date relue n'est plus la même
+  const relue = new Date(`${date}T00:00:00Z`).toISOString().slice(0, 10);
+  // Au format AAAA-MM-JJ, comparer les textes revient à comparer les dates ("2026-12-03" < "2027-01-01")
+  return relue === date && date <= aujourdhui();
+}
+
+// Les dates remplies automatiquement quand le statut change (règles décidées le 03/12)
+function datesDuStatut(statut: Statut): Partial<Book> {
+  if (statut === "en_cours") return { started_at: aujourdhui(), finished_at: null }; // (re)commencé aujourd'hui
+  if (statut === "lu") return { finished_at: aujourdhui() }; // le début ne bouge pas
+  return { started_at: null, finished_at: null }; // retour en « À lire »
+}
 
 // GET /api/books : lister (avec des filtres)
 // ?status=lu  ?q=texte  ?genre=policier (ou ?genre=aucun pour les « Non classé »)  ?auteur=Annie Ernaux
@@ -176,8 +201,17 @@ router.put("/:id", (req, res) => {
     .get(req.params.id) as Book | undefined;
   if (!existant) return res.status(404).json({ error: "Livre introuvable" });
 
-  // Fusionner
-  const update: Book = { ...existant, ...(req.body as Partial<Book>) };
+  // Ce que le client veut changer, par exemple { status: "lu" }
+  const changements = req.body as Partial<Book>;
+
+  // Si le statut change, le serveur remplit les dates (ex. « Lu » → date de fin = aujourd'hui)
+  const statutChange =
+    changements.status !== undefined && changements.status !== existant.status;
+  const datesAuto = statutChange ? datesDuStatut(changements.status!) : {};
+
+  // Fusionner, dans cet ordre : le livre actuel, puis les dates automatiques, puis les changements.
+  // Le dernier gagne : une date envoyée à la main remplace la date automatique
+  const update: Book = { ...existant, ...datesAuto, ...changements };
 
   // validation statut
   if (!STATUTS.includes(update.status))
@@ -200,6 +234,18 @@ router.put("/:id", (req, res) => {
   if (!genreValide)
     return res.status(400).json({ error: "Catégorie invalide" });
 
+  // validation des dates : format, pas dans le futur, et la fin pas avant le début
+  if (!dateValide(update.started_at) || !dateValide(update.finished_at))
+    return res.status(400).json({ error: "Date invalide" });
+  if (
+    update.started_at !== null &&
+    update.finished_at !== null &&
+    update.finished_at < update.started_at
+  )
+    return res
+      .status(400)
+      .json({ error: "La date de fin ne peut pas être avant la date de début" });
+
   // UPDATE de la requete
   db.prepare(
     `
@@ -208,6 +254,8 @@ router.put("/:id", (req, res) => {
         rating = @rating,
         review = @review,
         genre = @genre,
+        started_at = @started_at,
+        finished_at = @finished_at,
         updated_at = CURRENT_TIMESTAMP
         WHERE id = @id
         `,
@@ -217,6 +265,8 @@ router.put("/:id", (req, res) => {
     rating: update.rating,
     review: update.review,
     genre: update.genre,
+    started_at: update.started_at,
+    finished_at: update.finished_at,
   });
 
   // réponse

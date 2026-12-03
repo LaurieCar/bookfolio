@@ -43,6 +43,8 @@ export interface Book extends InfosLivre {
   rating: number | null;
   review: string | null;
   genre: Genre | null; // null = « Non classé »
+  started_at: string | null; // début de lecture, "2026-12-03" ; null = inconnu
+  finished_at: string | null; // fin de lecture, "2026-12-03" ; null = inconnu
   created_at: string;
   updated_at: string;
 }

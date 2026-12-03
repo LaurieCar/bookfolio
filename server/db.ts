@@ -45,4 +45,14 @@ if (!colonnes.some((colonne) => colonne.name === "genre")) {
   db.exec("ALTER TABLE books ADD COLUMN genre TEXT");
 }
 
+// started_at et finished_at (étape 14) : les dates de début et de fin de lecture, au format "2026-12-03".
+// null = date inconnue (par exemple un livre lu avant l'appli). Les livres déjà présents reçoivent null.
+// Remplies par le serveur quand le statut change, ou à la main sur la fiche (routes/books.ts)
+if (!colonnes.some((colonne) => colonne.name === "started_at")) {
+  db.exec("ALTER TABLE books ADD COLUMN started_at TEXT");
+}
+if (!colonnes.some((colonne) => colonne.name === "finished_at")) {
+  db.exec("ALTER TABLE books ADD COLUMN finished_at TEXT");
+}
+
 export default db;

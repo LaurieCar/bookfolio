@@ -141,6 +141,68 @@ Content-Type: application/json
 
 { "genre": "essai" }
 
+### ───── Dates de lecture (étape 14) : sur un livre de test, à supprimer à la fin ─────
+# « @name livreTest » nomme la requête : les suivantes réutilisent l'id du livre créé
+# avec {{livreTest.response.body.id}}
+
+### 1. Créer le livre de test (→ 201, started_at et finished_at null)
+# @name livreTest
+POST {{api}}/books
+Content-Type: application/json
+
+{ "title": "Test dates de lecture", "status": "a_lire" }
+
+### 2. Passer en "en cours" (→ 200, started_at = aujourd'hui, finished_at null)
+PUT {{api}}/books/{{livreTest.response.body.id}}
+Content-Type: application/json
+
+{ "status": "en_cours" }
+
+### 3. Passer en "lu" (→ 200, finished_at = aujourd'hui, started_at inchangé)
+PUT {{api}}/books/{{livreTest.response.body.id}}
+Content-Type: application/json
+
+{ "status": "lu" }
+
+### 4. Corriger les dates à la main (→ 200)
+PUT {{api}}/books/{{livreTest.response.body.id}}
+Content-Type: application/json
+
+{ "started_at": "2026-11-20", "finished_at": "2026-11-29" }
+
+### 5. Fin avant le début (→ 400)
+PUT {{api}}/books/{{livreTest.response.body.id}}
+Content-Type: application/json
+
+{ "finished_at": "2026-11-01" }
+
+### 6. Date qui n'existe pas (→ 400)
+PUT {{api}}/books/{{livreTest.response.body.id}}
+Content-Type: application/json
+
+{ "finished_at": "2026-02-30" }
+
+### 7. Date dans le futur (→ 400)
+PUT {{api}}/books/{{livreTest.response.body.id}}
+Content-Type: application/json
+
+{ "finished_at": "2099-01-01" }
+
+### 8. Relecture : retour en "en cours" (→ 200, started_at = aujourd'hui, finished_at null)
+PUT {{api}}/books/{{livreTest.response.body.id}}
+Content-Type: application/json
+
+{ "status": "en_cours" }
+
+### 9. Retour en "à lire" (→ 200, les 2 dates null)
+PUT {{api}}/books/{{livreTest.response.body.id}}
+Content-Type: application/json
+
+{ "status": "a_lire" }
+
+### 10. Supprimer le livre de test (→ 204)
+DELETE {{api}}/books/{{livreTest.response.body.id}}
+
 ### Livre inexistant (→ 404)
 PUT {{api}}/books/9999
 Content-Type: application/json
