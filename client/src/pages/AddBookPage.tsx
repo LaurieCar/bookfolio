@@ -23,6 +23,16 @@ const PRECISIONS: Record<ChampRecherche, string> = {
   auteur: " dans les auteurs",
 };
 
+// Le nombre de résultats que le serveur demande à Google à chaque fois.
+// ⚠️ Doit rester égal à PAR_PAGE dans server/routes/search.ts
+const PAR_PAGE = 20;
+
+// Y a-t-il sans doute d'autres résultats ? Oui si Google a renvoyé au moins une demi-page.
+// (Google retire parfois quelques livres de sa réponse : 18 résultats sur 20 ne veut pas dire « fini »)
+function pageBienRemplie(nombre: number): boolean {
+  return nombre >= PAR_PAGE / 2;
+}
+
 export default function AddBookPage() {
   const [q, setQ] = useState(""); // le texte tapé
   const [recherche, setRecherche] = useState(""); // le texte réellement cherché
@@ -33,6 +43,11 @@ export default function AddBookPage() {
   const [error, setError] = useState<string | null>(null);
   const [mesLivres, setMesLivres] = useState<Book[]>([]); // pour « Déjà dans ta bibliothèque »
   const [ajoutes, setAjoutes] = useState<string[]>([]); // google_id ajoutés pendant la visite
+  // « Voir plus de résultats » : y a-t-il sans doute une suite, chargement et erreur de la suite
+  const [suite, setSuite] = useState(false);
+  const [debutSuite, setDebutSuite] = useState(0); // le n° du 1ᵉʳ résultat de la prochaine suite
+  const [chargementSuite, setChargementSuite] = useState(false);
+  const [erreurSuite, setErreurSuite] = useState<string | null>(null);
 
   // useRef : une boîte qui garde une valeur d'un affichage à l'autre, sans réafficher la page
   const champRef = useRef<HTMLInputElement>(null); // le <input>, pour y mettre le curseur
@@ -60,11 +75,49 @@ export default function AddBookPage() {
     setChampCherche(champ);
     setResultats([]);
     setError(null);
+    setSuite(false);
+    setErreurSuite(null);
+    setChargementSuite(false);
     setLoading(true);
     searchGoogleBooks(texte, champ)
-      .then((livres) => garder() && setResultats(livres))
+      .then((livres) => {
+        if (!garder()) return;
+        setResultats(livres);
+        setDebutSuite(PAR_PAGE); // la suite commencera au 21ᵉ résultat
+        setSuite(pageBienRemplie(livres.length));
+      })
       .catch((err: Error) => garder() && setError(err.message))
       .finally(() => garder() && setLoading(false));
+  }
+
+  // « Voir plus de résultats » : demande les 20 suivants à Google et les ajoute en bas de la liste.
+  // On relance la même recherche (recherche et champCherche, pas ce qui est tapé dans le champ),
+  // en commençant après les résultats déjà demandés
+  function voirPlus() {
+    if (chargementSuite) return; // une suite est déjà en route : on ignore ce clic
+    // Pas de ++ : c'est la même recherche. Si une nouvelle recherche commence entre-temps,
+    // le numéro change et cette réponse sera ignorée
+    const numero = numeroRecherche.current;
+    const garder = () => numero === numeroRecherche.current;
+
+    setChargementSuite(true);
+    setErreurSuite(null);
+    searchGoogleBooks(recherche, champCherche, debutSuite)
+      .then((livres) => {
+        if (!garder()) return;
+        // Google renvoie parfois un livre déjà affiché : on ne garde que les nouveaux.
+        // Un Set des google_id déjà à l'écran permet de vérifier vite « déjà vu ? »
+        const dejaVus = new Set(resultats.map((livre) => livre.google_id));
+        const nouveaux = livres.filter(
+          (livre) => livre.google_id === null || !dejaVus.has(livre.google_id),
+        );
+        setResultats([...resultats, ...nouveaux]);
+        setDebutSuite(debutSuite + PAR_PAGE);
+        // Plus de bouton si Google n'a presque rien renvoyé, ou rien de nouveau
+        setSuite(pageBienRemplie(livres.length) && nouveaux.length > 0);
+      })
+      .catch((err: Error) => garder() && setErreurSuite(err.message))
+      .finally(() => garder() && setChargementSuite(false));
   }
 
   // Changement de champ : on repart de zéro (champ vide, plus de résultats)
@@ -78,6 +131,9 @@ export default function AddBookPage() {
       setResultats([]);
       setError(null);
       setLoading(false);
+      setSuite(false);
+      setErreurSuite(null);
+      setChargementSuite(false);
     }
     // ?. : ne rien faire si le champ n'est pas (encore) affiché
     champRef.current?.focus();
@@ -177,6 +233,31 @@ export default function AddBookPage() {
                   onAjouter={(status, genre) => ajouter(livre, status, genre)}
                 />
               ))}
+            </div>
+
+            {/* Sous la liste : le bouton pour charger la suite, ou « plus rien » après au moins un clic.
+                debutSuite > PAR_PAGE : on a déjà chargé au moins une suite */}
+            <div className="mt-6 flex flex-col items-center gap-2">
+              {suite && (
+                // aria-disabled et pas disabled : un bouton disabled perd le focus clavier,
+                // qui retomberait en haut de la page (comme pour « Enregistrer » sur la fiche)
+                <Button
+                  variant="secondary"
+                  onClick={voirPlus}
+                  aria-disabled={chargementSuite}
+                >
+                  {chargementSuite ? "Chargement…" : "Voir plus de résultats"}
+                </Button>
+              )}
+              {/* role="status" : le lecteur d'écran annonce la fin de la liste */}
+              <p role="status" className="text-sm text-ink/70">
+                {!suite && debutSuite > PAR_PAGE && "Pas d'autres résultats."}
+              </p>
+              {erreurSuite && (
+                <p role="alert" className="text-sm text-danger">
+                  La suite n'a pas pu être chargée : {erreurSuite}
+                </p>
+              )}
             </div>
           </>
         )}

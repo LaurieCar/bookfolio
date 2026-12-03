@@ -59,7 +59,15 @@ const OPERATEURS: Record<ChampRecherche, string> = {
   auteur: "inauthor:", // le mot doit être dans le nom de l'auteur
 };
 
-// GET /api/search?q=...&champ=tout|titre|auteur (champ facultatif, « tout » par défaut)
+// Le nombre de résultats demandés à Google à chaque fois.
+// La doc annonce 40 au maximum, mais testé le 03/12 : Google n'en renvoie que 20, et avec 40
+// les pages se chevauchent. Avec 20, elles s'enchaînent (167 livres de Stephen King en 10 pages).
+// ⚠️ Le client compte aussi par 20 (PAR_PAGE dans AddBookPage.tsx) : changer les deux ensemble
+const PAR_PAGE = 20;
+
+// GET /api/search?q=...&champ=tout|titre|auteur&debut=20
+// champ facultatif (« tout » par défaut) ; debut facultatif (0 par défaut) : le n° du 1ᵉʳ résultat voulu,
+// pour le bouton « Voir plus de résultats » (0 = les 20 premiers, 20 = les 20 suivants…)
 router.get("/", async (req, res) => {
   const q = req.query.q;
   if (typeof q !== "string" || q.trim() === "") {
@@ -76,6 +84,15 @@ router.get("/", async (req, res) => {
   }
   const operateur = OPERATEURS[champ as ChampRecherche];
 
+  // debut arrive comme du texte ("40") : Number le transforme en nombre.
+  // Number.isInteger refuse "abc" (NaN) et "2.5" ; on refuse aussi les nombres négatifs
+  const debut = Number(req.query.debut ?? 0);
+  if (!Number.isInteger(debut) || debut < 0) {
+    return res
+      .status(400)
+      .json({ error: "Le paramètre debut doit être un nombre entier positif" });
+  }
+
   // L'opérateur devant chaque mot : « frank herbert » → « inauthor:frank inauthor:herbert »
   // (devant le premier mot seulement, Google ne l'appliquerait qu'à « frank »)
   const requete = q
@@ -85,7 +102,9 @@ router.get("/", async (req, res) => {
     .join(" ");
 
   const url =
-    "https://www.googleapis.com/books/v1/volumes?maxResults=20&printType=books" +
+    "https://www.googleapis.com/books/v1/volumes?printType=books" +
+    // maxResults : combien de résultats ; startIndex : à partir duquel (0 = le 1ᵉʳ)
+    `&maxResults=${PAR_PAGE}&startIndex=${debut}` +
     // langRestrict=fr : seulement les livres dont la langue est le français
     "&langRestrict=fr" +
     "&key=" +

@@ -45,6 +45,12 @@ GET {{api}}/search?q=frank herbert&champ=auteur
 ### Recherche dans les titres
 GET {{api}}/search?q=1984&champ=titre
 
+### Les 20 résultats suivants (bouton « Voir plus de résultats »)
+GET {{api}}/search?q=stephen king&champ=auteur&debut=20
+
+### debut invalide (→ 400)
+GET {{api}}/search?q=dune&debut=abc
+
 ### Champ inconnu (→ 400)
 GET {{api}}/search?q=dune&champ=editeur
 

@@ -41,9 +41,15 @@ async function request<T>(url: string, options: RequestInit = {}): Promise<T> {
 }
 
 // champ : où chercher (« tout » par défaut, comme le serveur)
-export const searchGoogleBooks = (q: string, champ: ChampRecherche = "tout") => {
-  // URLSearchParams encode les espaces et les accents à notre place
-  const params = new URLSearchParams({ q, champ });
+// debut : le n° du 1ᵉʳ résultat voulu (0 = les 20 premiers, 20 = les 20 suivants…)
+export const searchGoogleBooks = (
+  q: string,
+  champ: ChampRecherche = "tout",
+  debut = 0,
+) => {
+  // URLSearchParams encode les espaces et les accents à notre place.
+  // String(debut) : URLSearchParams n'accepte que du texte
+  const params = new URLSearchParams({ q, champ, debut: String(debut) });
   return request<InfosLivre[]>(`/api/search?${params}`);
 };
 
