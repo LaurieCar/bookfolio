@@ -30,3 +30,4 @@ Les requêtes de test de l'API sont dans `server/requests.http`.
 
 `docs/` est privé (dans le `.gitignore`) : plan, todo et journal de bord.
 Pour reprendre une séance, lire `docs/00-journal.md` (section « Où j'en suis ») et `docs/06-todo.md`.
+Puis, s'il y a des points dans la section « À trier » de `docs/10-revue-de-code.md` (relecture de fin de séance), me les présenter **en premier**, simplement, et me laisser décider pour chacun : corriger, reporter ou écarter. Mettre ensuite le fichier à jour.
