@@ -4,8 +4,10 @@ import fs from "node:fs";
 // On s'assure que le dossier data/ existe
 fs.mkdirSync("data", { recursive: true });
 
-// Ouvre (ou crée) le fichier de base de données
-const db = new Database("data/bibliotheque.db");
+// Ouvre (ou crée) la base de données.
+// Le chemin vient de la variable d'environnement DB_PATH si elle existe, sinon c'est ma vraie base.
+// Les tests mettent DB_PATH=":memory:" : une base vide, en mémoire, sans fichier, effacée à la fin
+const db = new Database(process.env.DB_PATH ?? "data/bibliotheque.db");
 
 // Crée la table si elle n'existe pas encore
 db.exec(`
