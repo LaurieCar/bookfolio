@@ -10,6 +10,7 @@ import Loader from "../components/Loader";
 import StatusBadge from "../components/StatusBadge";
 import StatusButton from "../components/StatusButtons";
 import Resume from "../components/Resume";
+import DatesLecture from "../components/DatesLecture";
 import StarRating from "../components/StarRating";
 import Button from "../components/ui/Button";
 import Select from "../components/ui/Select";
@@ -122,6 +123,12 @@ export default function BookDetailPage() {
     updateBook(book!.id, { genre })
       .then(setBook)
       .catch((err: Error) => setErreurGenre(err.message));
+  }
+
+  // Enregistre une date de lecture, par exemple { finished_at: "2026-11-29" }.
+  // On renvoie la promesse : DatesLecture affiche l'erreur s'il y en a une (date refusée…)
+  function enregistrerDates(changements: Partial<Book>) {
+    return updateBook(book!.id, changements).then(setBook);
   }
 
   // Enregistre l'avis (un avis vide est enregistré comme « pas d'avis » : null)
@@ -240,6 +247,11 @@ export default function BookDetailPage() {
                 <p role="alert" className="text-sm text-danger">
                   Le statut n'a pas pu être changé : {erreurStatut}
                 </p>
+              )}
+              {/* Dates de lecture (étape 14) : remplies par le serveur quand le statut change,
+                  modifiables ici. Rien pour un livre « À lire » (pas encore commencé) */}
+              {book.status !== "a_lire" && (
+                <DatesLecture book={book} onEnregistrer={enregistrerDates} />
               )}
             </div>
             {/* Catégorie (étape 13.2) : remplace les pastilles de Google.
