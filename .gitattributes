@@ -1,0 +1,3 @@
+# Les hooks git sont des scripts shell : ils doivent garder des fins de ligne Unix (LF).
+# Sans cette ligne, git sous Windows (autocrlf) les convertirait en CRLF et le shell planterait
+.githooks/* text eol=lf

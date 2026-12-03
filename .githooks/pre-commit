@@ -1,0 +1,44 @@
+#!/bin/sh
+# Hook git « pre-commit » de BookFolio : git le lance tout seul avant chaque commit.
+# Si une vérification échoue, le script s'arrête avec « exit 1 » et git annule le commit.
+# Activé par : git config core.hooksPath .githooks (à refaire après un nouveau clone)
+# Pour passer outre exceptionnellement : git commit --no-verify
+
+# Les fichiers préparés pour ce commit (git add), un par ligne, ex. "client/src/api.ts"
+fichiers=$(git diff --cached --name-only)
+
+# grep -q '^server/' : vrai si au moins un fichier commence par « server/ »
+change_server=$(echo "$fichiers" | grep -q '^server/' && echo oui)
+change_client=$(echo "$fichiers" | grep -q '^client/' && echo oui)
+
+# Rien dans server/ ni client/ (ex. seulement le README) : rien à vérifier
+if [ -z "$change_server" ] && [ -z "$change_client" ]; then
+  exit 0
+fi
+
+# Lance une vérification dans un dossier ; en cas d'erreur, affiche un message et annule le commit.
+# $1 = le dossier, $2 = le script npm (typecheck ou lint)
+verifier() {
+  echo "> $1 : npm run $2"
+  if ! (cd "$1" && npm run "$2" --silent); then
+    echo ""
+    echo "Commit annulé : « npm run $2 » a trouvé des erreurs dans $1/ (voir ci-dessus)."
+    exit 1
+  fi
+}
+
+if [ -n "$change_server" ]; then
+  verifier server typecheck
+fi
+
+# Le client utilise les types du serveur (Book, Genre…) : un changement dans server/
+# peut casser le client, donc on vérifie aussi ses types dans ce cas
+if [ -n "$change_server" ] || [ -n "$change_client" ]; then
+  verifier client typecheck
+fi
+
+if [ -n "$change_client" ]; then
+  verifier client lint
+fi
+
+echo "Vérifications OK, le commit continue."

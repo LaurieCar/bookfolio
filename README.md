@@ -81,6 +81,14 @@ Rien à installer : la base SQLite tient dans un seul fichier, `server/data/bibl
 
 > ⚠️ Lancer le serveur depuis le dossier `server/`, car le chemin de la base est relatif au dossier courant.
 
+### Vérification avant chaque commit
+
+Le script `.githooks/pre-commit` lance `npm run typecheck` (et `npm run lint` pour le client) avant chaque commit, et l'annule en cas d'erreur. Pour l'activer, une fois après le clone, à la racine du projet :
+
+```bash
+git config core.hooksPath .githooks
+```
+
 ---
 
 ## 🚀 Lancer l'application
