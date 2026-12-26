@@ -4,6 +4,7 @@ import { describe, it, expect, beforeEach } from "vitest";
 import request from "supertest"; // envoie des requetes HTTP à app, sans démarrer le serveur
 import app from "../app.ts";
 import db from "../db.ts";
+import { finished } from "node:stream";
 
 beforeEach(() => {
   // lancé avant chaque test : chaque test part d'une base vide
@@ -78,5 +79,121 @@ describe("PUT /api/books/:id", () => {
 
     expect(response.status).toBe(404);
     expect(response.body.error).toBe("Livre introuvable");
+  });
+});
+
+// La date du jour en heure française, au format "2026-12-26" calculée comme le fait le serveur
+// On ne peut pas écrire la date en dur : le test échouerait dès le lendemain
+function aujourdhui(): string {
+  return new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" });
+}
+
+describe("PUT /api/books/:id : dates de lecture", () => {
+  it("passe en En cours : début = aujourd'hui, pas de fin", async () => {
+    const id = await creerLivre(); // créé en "A lire", sans date
+
+    const response = await request(app)
+      .put(`/api/books/${id}`)
+      .send({ status: "en_cours" });
+
+    expect(response.status).toBe(200);
+    expect(response.body.started_at).toBe(aujourdhui());
+    expect(response.body.finished_at).toBe(null);
+  });
+
+  it("passe en Lu : fin = aujourd'hui, le début ne bouge pas", async () => {
+    const id = await creerLivre();
+    // un livre commencé le 2 nov (date mise manuellement)
+    await request(app)
+      .put(`/api/books/${id}`)
+      .send({ status: "en_cours", started_at: "2026-11-02" });
+
+    const response = await request(app)
+      .put(`/api/books/${id}`)
+      .send({ status: "lu" });
+
+    expect(response.body.started_at).toBe("2026-11-02");
+    expect(response.body.finished_at).toBe(aujourdhui());
+  });
+
+  it("relecture : un livre lu repasse en En cours, début = aujourd'hui, fin effacée", async () => {
+    const id = await creerLivre();
+    // préparer : un livre déjà lu en janvier
+    await request(app).put(`/api/books/${id}`).send({
+      status: "lu",
+      started_at: "2026-01-10",
+      finished_at: "2026-01-20",
+    });
+
+    const response = await request(app)
+      .put(`/api/books/${id}`)
+      .send({ status: "en_cours" });
+
+    expect(response.body.started_at).toBe(aujourdhui());
+    expect(response.body.finished_at).toBe(null);
+  });
+
+  it("retour en A lire : les 2 dates sont effacées", async () => {
+    const id = await creerLivre();
+    await request(app).put(`/api/books/${id}`).send({
+      status: "lu",
+      started_at: "2026-01-10",
+      finished_at: "2026-01-20",
+    });
+
+    const response = await request(app)
+      .put(`/api/books/${id}`)
+      .send({ status: "a_lire" });
+
+    expect(response.body.started_at).toBe(null);
+    expect(response.body.finished_at).toBe(null);
+  });
+
+  it("accepte une date saisie à la main", async () => {
+    const id = await creerLivre();
+
+    const response = await request(app)
+      .put(`/api/books/${id}`)
+      .send({ started_at: "2026-11-02" });
+
+    expect(response.status).toBe(200);
+    expect(response.body.started_at).toBe("2026-11-02");
+  });
+
+  it("refuse une date qui n'existe pas, le 30 février (400)", async () => {
+    const id = await creerLivre();
+
+    const response = await request(app)
+      .put(`/api/books/${id}`)
+      .send({ started_at: "2026-02-30" });
+
+    expect(response.status).toBe(400);
+    expect(response.body.error).toBe("Date invalide");
+  });
+
+  it("refuse une date dans le futur (400)", async () => {
+    const id = await creerLivre();
+
+    const response = await request(app)
+      .put(`/api/books/${id}`)
+      .send({ started_at: "2999-12-01" });
+
+    expect(response.status).toBe(400);
+    expect(response.body.error).toBe("Date invalide");
+  });
+
+  it("refuse une fin avant le début (400)", async () => {
+    const id = await creerLivre();
+
+    const response = await request(app).put(`/api/books/${id}`).send({
+      status: "lu",
+      started_at: "2026-12-10",
+      finished_at: "2026-12-01",
+    });
+
+    expect(response.status).toBe(400);
+    expect(response.body.error).toBe(
+      "La date de fin ne peut pas être avant la date de début",
+    );
   });
 });
