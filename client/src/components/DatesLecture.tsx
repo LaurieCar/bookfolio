@@ -30,8 +30,15 @@ export default function DatesLecture({ book, onEnregistrer }: DatesLectureProps)
   // Enregistre une date quand on quitte le champ (pas à chaque frappe : en tapant l'année,
   // le navigateur passerait par « 0002 », « 0020 »… et chaque étape serait envoyée)
   function enregistrer(champ: ChampDate, e: FocusEvent<HTMLInputElement>) {
-    const saisie = e.target.value || null; // champ vidé ("") = date inconnue (null)
     const actuelle = book[champ];
+    // Saisie incomplète (ex. le jour effacé pour le retaper) : le navigateur donne "" comme
+    // pour un champ vidé exprès. badInput fait la différence : on remet l'ancienne date sans
+    // rien envoyer, sinon la date enregistrée serait effacée
+    if (e.target.validity.badInput) {
+      e.target.value = actuelle ?? "";
+      return;
+    }
+    const saisie = e.target.value || null; // champ vidé ("") = date inconnue (null)
     if (saisie === actuelle) return; // rien n'a changé : pas d'envoi
     setErreur(null);
     const input = e.target; // on garde le champ pour pouvoir le remettre en cas d'erreur
